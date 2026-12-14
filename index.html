@@ -36,7 +36,6 @@
       --accent-soft: rgba(229, 184, 66, 0.12);
     }
 
-    /* Native browser scaling for Setup & Phone; fluid scaling across 720p/1080p/4K for TV */
     html { font-size: 100%; }
     html.is-tv { font-size: clamp(12px, min(0.85vw, 1.5vh), 34px); }
 
@@ -67,7 +66,7 @@
     /* VIEW CONTAINERS */
     #setupView, #tvView, #commandView { display: none; }
 
-    /* ==================== SETUP SCREEN (REM) ==================== */
+    /* ==================== SETUP SCREEN ==================== */
     body.mode-setup #setupView {
       display: grid;
       grid-template-columns: 1.55fr 1fr;
@@ -247,7 +246,7 @@
       cursor: not-allowed;
     }
 
-    /* ==================== TV DASHBOARD VIEW (FLUID REM & EM) ==================== */
+    /* ==================== TV DASHBOARD VIEW ==================== */
     body.mode-tv #tvView {
       display: block;
       height: 100dvh;
@@ -268,7 +267,34 @@
       gap: 1.25rem;
       min-height: 0;
     }
-    
+
+    /* FULL-SCREEN PIN OVERLAY (90% black / 10% transparent until connected) */
+    .tv-pin-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.90);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1vw;
+      user-select: none;
+      overflow: hidden;
+    }
+    body.tv-linked .tv-pin-overlay {
+      display: none;
+    }
+    .tv-pin-giant {
+      font-family: 'Freshman', 'Barlow Condensed', sans-serif;
+      color: var(--cream);
+      line-height: 0.85;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      text-align: center;
+      text-shadow: 0 0 4rem rgba(255, 255, 255, 0.22);
+      font-size: min(40vw, 75vh);
+    }
+
     /* JUMBOTRON TIMER */
     .timer-card {
       flex: 1;
@@ -348,21 +374,7 @@
       display: flex;
       align-items: center;
     }
-
-    /* Giant PIN shown before phone connects, disappears once linked */
-    .tv-pin-giant {
-      width: 100%;
-      text-align: center;
-      font-family: 'Freshman', 'Barlow Condensed', sans-serif;
-      font-size: 6.5rem;
-      color: var(--cream);
-      letter-spacing: 0.12em;
-      line-height: 1;
-      text-shadow: 0 0 2rem rgba(255, 255, 255, 0.2);
-      user-select: none;
-    }
     .tv-scoreboard-title {
-      display: none;
       width: 100%;
       font-family: 'Barlow Condensed', sans-serif;
       color: var(--cream);
@@ -371,8 +383,6 @@
       font-weight: 800;
       letter-spacing: 0.05em;
     }
-    body.tv-linked .tv-pin-giant { display: none; }
-    body.tv-linked .tv-scoreboard-title { display: block; }
 
     #tvStandings {
       flex: 1;
@@ -398,7 +408,7 @@
       font-family: 'Freshman', 'Barlow Condensed', sans-serif;
       letter-spacing: 0.02em;
       text-transform: uppercase;
-      transition: all 0.2s ease;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
     .standing-item.active { 
       border-color: var(--accent); 
@@ -414,7 +424,6 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    /* Swatch & coin use EM so they automatically size to the player text */
     .p-swatch {
       display: inline-block;
       width: 0.42em;
@@ -452,7 +461,7 @@
       filter: drop-shadow(0 0.12em 0.25em rgba(0,0,0,0.5));
     }
 
-    /* ==================== PHONE REMOTE (REM & EM) ==================== */
+    /* ==================== PHONE REMOTE ==================== */
     body.mode-command #commandView {
       display: flex;
       flex-direction: column;
@@ -659,6 +668,11 @@
 
   <!-- ==================== TV DASHBOARD VIEW (100% DISPLAY-ONLY) ==================== -->
   <div id="tvView">
+    <!-- Full-screen 90% black overlay showing ONLY the giant PIN until connected -->
+    <div id="tvPinOverlay" class="tv-pin-overlay">
+      <div id="tvCode" class="tv-pin-giant"></div>
+    </div>
+
     <div class="tv-grid">
       <div class="left">
         <div class="timer-card">
@@ -672,7 +686,6 @@
       <div class="standings-panel">
         <div class="standings-header">
           <h2 class="tv-scoreboard-title">Live Scoreboard</h2>
-          <div id="tvCode" class="tv-pin-giant"></div>
         </div>
         <div id="tvStandings"></div>
       </div>
@@ -685,7 +698,10 @@
     <div class="remote-top-bar">
       <div class="remote-active-info">
         <span class="sub">On The Clock</span>
-        <div id="cmdActivePlayer" class="main-line">Loading...</div>
+        <div class="main-line">
+          <span id="cmdPlayerName">Loading...</span>
+          <span id="cmdCoinWrap" class="remote-coin-pill"></span>
+        </div>
       </div>
       <div id="cmdClock" class="remote-top-clock">00:45</div>
     </div>
@@ -697,7 +713,7 @@
     <div class="remote-card">
       <span class="remote-card-label">Draft Timer Controls</span>
       <div class="btn-row cols-2" style="flex:1.2;">
-        <button class="btn-ctrl btn-start" onclick="sendCmd('start')">▶ Start</button>
+        <button id="btnStart" class="btn-ctrl btn-start" onclick="onStartTap()">▶ Begin</button>
         <button class="btn-ctrl btn-pause" onclick="sendCmd('pause')">⏸ Pause</button>
       </div>
       <div class="btn-row cols-3">
@@ -753,6 +769,7 @@
     let state = {
       time: 45,
       running: false,
+      hasBegun: false,
       endTime: null,
       activeIdx: 0,
       players: DEFAULT_PLAYERS.map(p => ({ ...p }))
@@ -764,6 +781,8 @@
     let wsClient = null;
     let activeTopic = null;
     let tvLinked = false;
+    let coinImageFailed = false;
+    let lastRosterKey = '';
 
     const clientId = 'draft_' + Math.random().toString(16).substring(2, 10);
     let roomCode = Math.floor(1000 + Math.random() * 9000).toString();
@@ -789,18 +808,34 @@
       ]
     };
 
-    function coinIconHtml() {
-      return `
-        <span class="coin-icon-wrap">
-          <img src="${COIN_IMAGE}" alt="" class="coin-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-          <svg class="coin-svg" viewBox="0 0 64 64" style="display:none;">
-            <circle cx="32" cy="32" r="30" fill="url(#hdCoinRim)" stroke="#7a5103" stroke-width="2"/>
-            <circle cx="32" cy="32" r="23.5" fill="url(#hdCoinFace)" stroke="#fff7c2" stroke-width="1.5"/>
-            <text x="32" y="43.5" text-anchor="middle" font-family="Barlow Condensed, Arial, sans-serif" font-weight="900" font-size="34" fill="#6b4400">$</text>
-            <text x="32" y="41.5" text-anchor="middle" font-family="Barlow Condensed, Arial, sans-serif" font-weight="900" font-size="34" fill="#fff9d6">$</text>
-          </svg>
-        </span>
+    function createCoinElement() {
+      const wrap = document.createElement('span');
+      wrap.className = 'coin-icon-wrap';
+
+      const svgHtml = `
+        <svg class="coin-svg" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="30" fill="url(#hdCoinRim)" stroke="#7a5103" stroke-width="2"/>
+          <circle cx="32" cy="32" r="23.5" fill="url(#hdCoinFace)" stroke="#fff7c2" stroke-width="1.5"/>
+          <text x="32" y="43.5" text-anchor="middle" font-family="Barlow Condensed, Arial, sans-serif" font-weight="900" font-size="34" fill="#6b4400">$</text>
+          <text x="32" y="41.5" text-anchor="middle" font-family="Barlow Condensed, Arial, sans-serif" font-weight="900" font-size="34" fill="#fff9d6">$</text>
+        </svg>
       `;
+
+      if (coinImageFailed) {
+        wrap.innerHTML = svgHtml;
+        return wrap;
+      }
+
+      const img = document.createElement('img');
+      img.src = COIN_IMAGE;
+      img.alt = '';
+      img.className = 'coin-img';
+      img.onerror = () => {
+        coinImageFailed = true;
+        wrap.innerHTML = svgHtml;
+      };
+      wrap.appendChild(img);
+      return wrap;
     }
 
     const BROKERS = [
@@ -834,19 +869,56 @@
       }
     }
 
-    window.addEventListener('resize', fitTimerText);
+    function fitPinText() {
+      const pin = document.getElementById('tvCode');
+      const overlay = document.getElementById('tvPinOverlay');
+      if (!pin || !overlay || overlay.clientWidth === 0 || overlay.clientHeight === 0) return;
+      if (document.body.classList.contains('tv-linked')) return;
+
+      const targetW = overlay.clientWidth * 0.96;
+      const targetH = overlay.clientHeight * 0.90;
+
+      pin.style.fontSize = '100px';
+      const curW = pin.scrollWidth || pin.offsetWidth;
+      const curH = pin.scrollHeight || pin.offsetHeight;
+
+      if (curW > 0 && curH > 0) {
+        const scale = Math.min(targetW / curW, targetH / curH);
+        pin.style.fontSize = Math.floor(100 * scale) + 'px';
+      }
+    }
+
+    function fitTvVisuals() {
+      fitTimerText();
+      fitPinText();
+    }
+
+    window.addEventListener('resize', fitTvVisuals);
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(fitTimerText);
+      document.fonts.ready.then(fitTvVisuals);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('tvCode').textContent = roomCode;
+      initRemoteCoinBadge();
       loadSavedSetup();
       renderSetupForm();
       updateDashboard();
       startLocalTicker();
     });
 
+    function initRemoteCoinBadge() {
+      const wrap = document.getElementById('cmdCoinWrap');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      wrap.appendChild(createCoinElement());
+      const val = document.createElement('span');
+      val.id = 'cmdCoinVal';
+      val.textContent = '5';
+      wrap.appendChild(val);
+    }
+
+    // Real-time local ticker ONLY updates clock strings (zero DOM rebuilds)
     function startLocalTicker() {
       if (localTickerId) clearInterval(localTickerId);
       localTickerId = setInterval(() => {
@@ -854,7 +926,7 @@
           const remaining = Math.max(0, Math.ceil((state.endTime - Date.now()) / 1000));
           if (remaining !== state.time) {
             state.time = remaining;
-            updateDashboard();
+            updateClockDisplay();
           }
         }
       }, 200);
@@ -903,13 +975,14 @@
 
           if (isHost) {
             if (data.type === 'phone_connect') {
-              if (data.players && data.players.length) {
+              if (data.players && data.players.length && !state.hasBegun) {
                 state.players = data.players;
               }
               document.body.classList.add('tv-linked');
               wsPublish({ type: 'tv_pong' });
               broadcastState();
               updateDashboard();
+              setTimeout(fitTimerText, 30);
             } else if (data.type === 'cmd') {
               handleHostCommand(data.action, data.payload);
             }
@@ -955,6 +1028,14 @@
     function handleHostCommand(action, payload) {
       if (action === 'start') {
         if (state.running || state.time <= 0) return;
+
+        // First-ever start plays Draft Chime once and locks out future auto-plays
+        if (!state.hasBegun) {
+          state.hasBegun = true;
+          playSoundLocally('draft_chime');
+          wsPublish({ type: 'sound', sound: 'draft_chime' });
+        }
+
         state.running = true;
         state.endTime = Date.now() + (state.time * 1000);
 
@@ -972,7 +1053,7 @@
           }
 
           broadcastState();
-          updateDashboard();
+          updateClockDisplay();
         }, 1000);
 
       } else if (action === 'pause') {
@@ -1014,7 +1095,7 @@
       }
     }
 
-    // --- PHONE REMOTE (ZERO SOUND ON LINK) ---
+    // --- PHONE REMOTE ---
     let pingInterval = null;
     function connectToTV() {
       requestWakeLock();
@@ -1064,6 +1145,21 @@
       document.getElementById('syncStatus').style.opacity = '1';
     }
 
+    function onStartTap() {
+      if (!state.hasBegun) {
+        state.hasBegun = true;
+        updateStartButton();
+      }
+      sendCmd('start');
+    }
+
+    function updateStartButton() {
+      const btn = document.getElementById('btnStart');
+      if (btn) {
+        btn.textContent = state.hasBegun ? '▶ Start' : '▶ Begin';
+      }
+    }
+
     function sendCmd(action, payload = null) {
       wsPublish({ type: 'cmd', action: action, payload: payload });
       if (action === 'play_sound') {
@@ -1071,7 +1167,7 @@
       }
     }
 
-    // --- AUDIO SYSTEM (ONLY PLAYS ON EXPLICIT BUTTON PRESS) ---
+    // --- AUDIO SYSTEM ---
     function playSoundLocally(type) {
       const sources = SOUND_SOURCES[type];
       if (!sources || !sources.length) return;
@@ -1087,45 +1183,93 @@
       }
     }
 
-    // --- UI RENDERING ---
-    function updateDashboard() {
-      const active = state.players[state.activeIdx] || state.players[0];
-      document.body.setAttribute('data-accent', active.color || 'gold');
-
+    // --- UI RENDERING (NEVER RECREATES COIN IMAGES ON TIMER TICKS) ---
+    function updateClockDisplay() {
       const mins = Math.floor(state.time / 60).toString().padStart(2, '0');
       const secs = (state.time % 60).toString().padStart(2, '0');
       const clockStr = `${mins}:${secs}`;
 
       const tvClock = document.getElementById('tvClock');
-      if (tvClock) {
+      if (tvClock && tvClock.textContent !== clockStr) {
         tvClock.textContent = clockStr;
-        tvClock.className = 'timer-clock ' + (state.time === 0 ? 'expired' : '');
       }
-      const tvActivePlayer = document.getElementById('tvActivePlayer');
-      if (tvActivePlayer) tvActivePlayer.textContent = active.name;
+      if (tvClock) {
+        tvClock.classList.toggle('expired', state.time === 0);
+      }
 
       const cmdClock = document.getElementById('cmdClock');
-      if (cmdClock) cmdClock.textContent = clockStr;
+      if (cmdClock && cmdClock.textContent !== clockStr) {
+        cmdClock.textContent = clockStr;
+      }
+    }
 
-      const cmdActivePlayer = document.getElementById('cmdActivePlayer');
-      if (cmdActivePlayer) {
-        cmdActivePlayer.innerHTML = `<span>${escapeHtml(active.name)}</span><span class="remote-coin-pill">${coinIconHtml()}${active.coins}</span>`;
+    function updateDashboard() {
+      const active = state.players[state.activeIdx] || state.players[0];
+      document.body.setAttribute('data-accent', active.color || 'gold');
+
+      updateClockDisplay();
+      updateStartButton();
+
+      const tvActivePlayer = document.getElementById('tvActivePlayer');
+      if (tvActivePlayer && tvActivePlayer.textContent !== active.name) {
+        tvActivePlayer.textContent = active.name;
       }
 
+      const cmdPlayerName = document.getElementById('cmdPlayerName');
+      if (cmdPlayerName && cmdPlayerName.textContent !== active.name) {
+        cmdPlayerName.textContent = active.name;
+      }
+      const cmdCoinVal = document.getElementById('cmdCoinVal');
+      if (cmdCoinVal && cmdCoinVal.textContent !== String(active.coins)) {
+        cmdCoinVal.textContent = active.coins;
+      }
+
+      // Build scoreboard rows ONLY when roster names/colors change; otherwise patch in-place!
       const st = document.getElementById('tvStandings');
-      if (st) {
+      if (!st) return;
+
+      const rosterKey = state.players.map(p => `${p.name}:${p.color}`).join('|');
+      if (rosterKey !== lastRosterKey) {
+        lastRosterKey = rosterKey;
         st.innerHTML = '';
+
         state.players.forEach((p, i) => {
           const item = document.createElement('div');
-          item.className = 'standing-item ' + (i === state.activeIdx ? 'active' : '');
-          item.innerHTML = `
-            <span class="p-name-wrap">
-              <span class="p-swatch" style="background:${colorHex(p.color)}"></span>
-              ${escapeHtml(p.name)}
-            </span>
-            <span class="p-coins">${coinIconHtml()}${p.coins}</span>
-          `;
+          item.className = 'standing-item' + (i === state.activeIdx ? ' active' : '');
+
+          const leftSpan = document.createElement('span');
+          leftSpan.className = 'p-name-wrap';
+
+          const swatch = document.createElement('span');
+          swatch.className = 'p-swatch';
+          swatch.style.background = colorHex(p.color);
+          leftSpan.appendChild(swatch);
+          leftSpan.appendChild(document.createTextNode(p.name));
+
+          const coinsSpan = document.createElement('span');
+          coinsSpan.className = 'p-coins';
+          coinsSpan.appendChild(createCoinElement());
+
+          const coinNum = document.createElement('span');
+          coinNum.className = 'p-coin-num';
+          coinNum.textContent = p.coins;
+          coinsSpan.appendChild(coinNum);
+
+          item.appendChild(leftSpan);
+          item.appendChild(coinsSpan);
           st.appendChild(item);
+        });
+      } else {
+        // Patch active highlight & coin numbers in-place without touching images
+        const rows = st.children;
+        state.players.forEach((p, i) => {
+          const row = rows[i];
+          if (!row) return;
+          row.classList.toggle('active', i === state.activeIdx);
+          const numEl = row.querySelector('.p-coin-num');
+          if (numEl && numEl.textContent !== String(p.coins)) {
+            numEl.textContent = p.coins;
+          }
         });
       }
     }
@@ -1136,7 +1280,7 @@
       document.body.classList.add('mode-' + mode);
       updateDashboard();
       if (mode === 'tv') {
-        setTimeout(fitTimerText, 50);
+        setTimeout(fitTvVisuals, 50);
       }
     }
 
@@ -1168,6 +1312,7 @@
     function resetDefaults() {
       state.players = DEFAULT_PLAYERS.map(p => ({ ...p }));
       state.activeIdx = 0;
+      state.hasBegun = false;
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       renderSetupForm();
       updateDashboard();
