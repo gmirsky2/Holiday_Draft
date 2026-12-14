@@ -21,10 +21,10 @@
 
   <style>
     :root {
-      --bg: #090d16;
-      --card: #131926;
+      --bg: #080b12;
+      --card: #121826;
       --card-border: rgba(255, 255, 255, 0.08);
-      --card-hover: #182030;
+      --card-hover: #192234;
       --gold: #e5b842;
       --gold-glow: rgba(229, 184, 66, 0.3);
       --red: #ef4444;
@@ -63,7 +63,7 @@
     /* VIEW CONTAINERS */
     #setupView, #tvView, #commandView { display: none; }
 
-    /* SETUP SCREEN */
+    /* ==================== SETUP SCREEN ==================== */
     body.mode-setup #setupView {
       display: grid;
       grid-template-columns: 1.55fr 1fr;
@@ -243,7 +243,7 @@
       cursor: not-allowed;
     }
 
-    /* TV DASHBOARD STYLES */
+    /* ==================== TV DASHBOARD VIEW (DISPLAY-ONLY) ==================== */
     body.mode-tv #tvView {
       display: block;
       height: 100dvh;
@@ -276,6 +276,7 @@
       text-align: center;
       box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 60px rgba(0,0,0,0.6);
       min-height: 0;
+      user-select: none;
     }
     .timer-clock {
       font-family: 'Freshman', 'Barlow Condensed', sans-serif;
@@ -360,7 +361,7 @@
       color: var(--accent); 
     }
 
-    /* MODERN PHONE REMOTE LAYOUT */
+    /* ==================== PHONE REMOTE (FULL CONTROLS) ==================== */
     body.mode-command #commandView {
       display: flex;
       flex-direction: column;
@@ -539,7 +540,7 @@
     </div>
   </div>
 
-  <!-- ==================== TV DASHBOARD VIEW ==================== -->
+  <!-- ==================== TV DASHBOARD VIEW (100% DISPLAY-ONLY) ==================== -->
   <div id="tvView">
     <div class="tv-grid">
       <div class="left">
@@ -561,7 +562,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODERN MOBILE REMOTE ==================== -->
+  <!-- ==================== PHONE REMOTE (FULL CONTROLS) ==================== -->
   <div id="commandView">
     <!-- Turn Banner -->
     <div class="remote-top-bar">
@@ -633,12 +634,14 @@
     let state = {
       time: 45,
       running: false,
+      endTime: null, // Absolute wall-clock epoch timestamp
       activeIdx: 0,
       players: DEFAULT_PLAYERS.map(p => ({ ...p }))
     };
 
-    let isHost = false; // TV is TRUE (Authority), Phone is FALSE (Remote)
-    let tvTimerId = null;
+    let isHost = false; // TV is TRUE (Master clock), Phone is FALSE (Remote)
+    let hostTimerId = null;
+    let localTickerId = null;
     let wsClient = null;
     let activeTopic = null;
     let tvLinked = false;
@@ -646,7 +649,7 @@
     const clientId = 'draft_' + Math.random().toString(16).substring(2, 10);
     let roomCode = Math.floor(1000 + Math.random() * 9000).toString();
 
-    const STORAGE_KEY = 'holidayDraftSetup_v3';
+    const STORAGE_KEY = 'holidayDraftSetup_v4';
 
     const SOUND_SOURCES = {
       draft_chime: [
@@ -672,7 +675,6 @@
       'wss://broker.hivemq.com:8884/mqtt'
     ];
 
-    // Wake lock on TV and Phone
     async function requestWakeLock() {
       if ('wakeLock' in navigator) {
         try { await navigator.wakeLock.request('screen'); } catch(e) {}
@@ -684,7 +686,22 @@
       loadSavedSetup();
       renderSetupForm();
       updateDashboard();
+      startLocalTicker();
     });
+
+    // Real-time local ticker based on absolute timestamps
+    function startLocalTicker() {
+      if (localTickerId) clearInterval(localTickerId);
+      localTickerId = setInterval(() => {
+        if (state.running && state.endTime) {
+          const remaining = Math.max(0, Math.ceil((state.endTime - Date.now()) / 1000));
+          if (remaining !== state.time) {
+            state.time = remaining;
+            updateDashboard();
+          }
+        }
+      }, 200);
+    }
 
     function escapeHtml(str) {
       return String(str)
@@ -727,10 +744,9 @@
           const data = JSON.parse(message.toString());
           if (!data || data.sender === clientId) return;
 
-          // TV (HOST) RECEIVES COMMANDS FROM PHONE
+          // TV (HOST)
           if (isHost) {
             if (data.type === 'phone_connect') {
-              // TV adopts phone's roster if received
               if (data.players && data.players.length) {
                 state.players = data.players;
               }
@@ -740,7 +756,7 @@
               handleHostCommand(data.action, data.payload);
             }
           } 
-          // PHONE RECEIVES STATE UPDATES FROM TV
+          // PHONE REMOTE
           else {
             if (data.type === 'tv_pong') {
               onPhoneLinked();
@@ -765,7 +781,7 @@
       }
     }
 
-    // --- TV HOST AUTHORITY LOGIC ---
+    // --- TV HOST (AUTHORITY & MASTER CLOCK) ---
     function openTVMode() {
       isHost = true;
       requestWakeLock();
@@ -783,37 +799,49 @@
       if (action === 'start') {
         if (state.running || state.time <= 0) return;
         state.running = true;
-        clearInterval(tvTimerId);
-        tvTimerId = setInterval(() => {
-          if (state.time > 0) {
-            state.time--;
-            if (state.time === 0) {
-              state.running = false;
-              clearInterval(tvTimerId);
-              // TV plays round_over on its speakers
-              playSoundLocally('round_over');
-              wsPublish({ type: 'sound', sound: 'round_over' });
-            }
-            broadcastState();
-            updateDashboard();
+        state.endTime = Date.now() + (state.time * 1000);
+
+        clearInterval(hostTimerId);
+        hostTimerId = setInterval(() => {
+          const remaining = Math.max(0, Math.ceil((state.endTime - Date.now()) / 1000));
+          state.time = remaining;
+
+          if (remaining === 0) {
+            state.running = false;
+            state.endTime = null;
+            clearInterval(hostTimerId);
+            playSoundLocally('round_over');
+            wsPublish({ type: 'sound', sound: 'round_over' });
           }
+
+          broadcastState();
+          updateDashboard();
         }, 1000);
+
       } else if (action === 'pause') {
+        if (state.running && state.endTime) {
+          state.time = Math.max(0, Math.ceil((state.endTime - Date.now()) / 1000));
+        }
         state.running = false;
-        clearInterval(tvTimerId);
+        state.endTime = null;
+        clearInterval(hostTimerId);
+
       } else if (action === 'set_time') {
         state.time = payload;
         state.running = false;
-        clearInterval(tvTimerId);
+        state.endTime = null;
+        clearInterval(hostTimerId);
+
       } else if (action === 'next_player') {
         state.activeIdx = (state.activeIdx + 1) % state.players.length;
         state.time = 45;
         state.running = false;
-        clearInterval(tvTimerId);
+        state.endTime = null;
+        clearInterval(hostTimerId);
+
       } else if (action === 'adjust_coins') {
         state.players[state.activeIdx].coins += payload;
-        playSoundLocally('coin');
-        wsPublish({ type: 'sound', sound: 'coin' });
+
       } else if (action === 'play_sound') {
         playSoundLocally(payload);
         wsPublish({ type: 'sound', sound: payload });
@@ -829,7 +857,7 @@
       }
     }
 
-    // --- PHONE REMOTE LOGIC ---
+    // --- PHONE REMOTE (ZERO SOUND ON LINK) ---
     let pingInterval = null;
     function connectToTV() {
       requestWakeLock();
@@ -848,13 +876,13 @@
 
       activeTopic = 'holiday-draft/' + code;
 
+      // NO SOUND CALL HERE - Completely silent connection
       initMqtt(0, () => {
         wsClient.subscribe(activeTopic, () => {
           clearInterval(pingInterval);
           let attempts = 0;
           pingInterval = setInterval(() => {
             attempts++;
-            // Send phone connect request with phone's configured players
             wsPublish({ type: 'phone_connect', players: state.players });
             if (attempts > 8 && !tvLinked) {
               clearInterval(pingInterval);
@@ -881,14 +909,13 @@
     }
 
     function sendCmd(action, payload = null) {
-      // Phone fires command to TV
       wsPublish({ type: 'cmd', action: action, payload: payload });
       if (action === 'play_sound') {
         playSoundLocally(payload);
       }
     }
 
-    // --- AUDIO SYSTEM (ONLY PLAYS WHEN EXPLICITLY CALLED) ---
+    // --- AUDIO SYSTEM (ONLY PLAYS ON EXPLICIT BUTTON PRESS) ---
     function playSoundLocally(type) {
       const sources = SOUND_SOURCES[type];
       if (!sources || !sources.length) return;
@@ -904,7 +931,7 @@
       }
     }
 
-    // --- UI & DASHBOARD RENDERING ---
+    // --- UI RENDERING ---
     function updateDashboard() {
       const active = state.players[state.activeIdx] || state.players[0];
       document.body.setAttribute('data-accent', active.color || 'gold');
@@ -913,7 +940,7 @@
       const secs = (state.time % 60).toString().padStart(2, '0');
       const clockStr = `${mins}:${secs}`;
 
-      // TV Elements
+      // TV Elements (Display Only)
       const tvClock = document.getElementById('tvClock');
       if (tvClock) {
         tvClock.textContent = clockStr;
