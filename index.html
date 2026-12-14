@@ -77,12 +77,17 @@
       overflow: hidden;
     }
 
+    /* ADAPTIVE FULL-SCREEN MOBILE REMOTE */
     body.mode-command #commandView {
       display: flex;
       flex-direction: column;
-      min-height: 100dvh;
+      height: 100dvh;
+      max-height: 100dvh;
       width: 100%;
-      padding: 16px;
+      padding: 10px;
+      gap: 8px;
+      overflow: hidden;
+      box-sizing: border-box;
     }
 
     /* SETUP SCREEN STYLES */
@@ -169,14 +174,16 @@
 
     @media (max-width: 768px) {
       body.mode-setup #setupView {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto 1fr auto;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
         padding: 12px;
         gap: 10px;
+        overflow: hidden;
       }
-      #syncCard { grid-column: 1; grid-row: 1; }
-      .setup-card.draft-card { grid-column: 1; grid-row: 2; }
-      .split-actions { grid-column: 1; grid-row: 3; }
+      #syncCard { order: 1; flex: none; }
+      .setup-card.draft-card { order: 2; flex: 1; min-height: 0; }
+      .split-actions { order: 3; flex: none; }
       #playerSetupList { grid-template-columns: 1fr; }
     }
 
@@ -284,17 +291,17 @@
     .active-player-banner {
       background: var(--accent);
       color: #121212;
-      border-radius: 16px;
-      padding: 20px 30px;
+      border-radius: 14px;
+      padding: 10px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      flex: none;
+      gap: 10px;
+      flex: 0 0 auto;
     }
     .active-player-banner .name { 
       font-family: 'Freshman', 'Barlow Condensed', sans-serif; 
-      font-size: clamp(32px, 4vw, 52px); 
+      font-size: clamp(26px, 6vw, 38px); 
       letter-spacing: 0.02em;
     }
 
@@ -352,33 +359,69 @@
       fill: currentColor;
     }
 
-    /* COMMAND REMOTE STYLES */
+    /* ADAPTIVE MOBILE COMMAND REMOTE STYLES */
+    .big-advance-btn {
+      flex: 1.1;
+      min-height: 56px;
+      max-height: 75px;
+      width: 100%;
+      background: var(--accent);
+      color: #000;
+      border-radius: 12px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: clamp(22px, 5.5vw, 30px);
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .big-advance-btn:active { transform: scale(0.98); }
+
     .cmd-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       background: var(--turf-light);
       border: 1px solid rgba(255,255,255,0.1);
       border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
+      padding: 8px 12px;
+      min-height: 0;
     }
     .cmd-section h2 {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 16px;
+      font-size: clamp(14px, 3.5vw, 17px);
       text-transform: uppercase;
       color: var(--accent);
-      margin-bottom: 10px;
+      margin-bottom: 4px;
+      flex: 0 0 auto;
     }
-    .btn-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .cmd-section .btn-grid {
+      flex: 1;
+      display: grid;
+      gap: 6px;
+      min-height: 0;
+    }
+    .btn-grid { display: grid; grid-template-columns: repeat(2, 1fr); }
     .btn-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
 
     button.action {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
       background: #25382e;
       color: var(--cream);
       border: 1px solid var(--accent-glow);
-      padding: 16px 8px;
-      border-radius: 10px;
+      border-radius: 8px;
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 800;
-      font-size: 17px;
+      font-size: clamp(17px, 4.5vw, 24px);
       text-transform: uppercase;
       cursor: pointer;
     }
@@ -387,24 +430,10 @@
     button.success { background: var(--green); border: none; }
     button.danger { background: var(--red); border: none; }
 
-    .big-advance-btn {
-      width: 100%;
-      background: var(--accent);
-      color: #000;
-      padding: 20px;
-      border-radius: 12px;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 800;
-      font-size: 24px;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-      border: none;
-      cursor: pointer;
-    }
     .cmd-clock {
       font-family: 'Freshman', 'Barlow Condensed', sans-serif;
-      font-size: 26px;
-      background: rgba(0,0,0,0.2);
+      font-size: clamp(20px, 5vw, 28px);
+      background: rgba(0,0,0,0.25);
       padding: 4px 10px;
       border-radius: 8px;
     }
@@ -468,17 +497,18 @@
     </div>
   </div>
 
-  <!-- COMMAND VIEW -->
+  <!-- ADAPTIVE FULL-SCREEN COMMAND REMOTE -->
   <div id="commandView">
-    <div class="active-player-banner" style="margin-bottom:12px; padding:14px 18px;">
-      <span id="cmdActivePlayer" class="name" style="font-size:28px;">Loading...</span>
+    <div class="active-player-banner">
+      <span id="cmdActivePlayer" class="name">Loading...</span>
       <span id="cmdClock" class="cmd-clock">00:45</span>
     </div>
+
     <button class="big-advance-btn" onclick="nextPlayer()">Next Sibling ➔</button>
 
     <div class="cmd-section">
       <h2>Draft Timer</h2>
-      <div class="btn-grid" style="margin-bottom:10px;">
+      <div class="btn-grid" style="margin-bottom:6px;">
         <button class="action success" onclick="startTimer()">▶ Start</button>
         <button class="action danger" onclick="pauseTimer()">⏸ Pause</button>
       </div>
@@ -497,10 +527,9 @@
       </div>
     </div>
 
-    <!-- The 4 Pure Audio Custom Sounds (Zero Synth Beeps) -->
     <div class="cmd-section">
       <h2>Game Sounds</h2>
-      <div class="btn-grid" style="margin-bottom: 10px;">
+      <div class="btn-grid" style="margin-bottom:6px;">
         <button class="action primary" onclick="playSound('draft_chime')">🎺 Draft Chime</button>
         <button class="action danger" onclick="playSound('round_over')">🎮 Round Over</button>
       </div>
@@ -533,6 +562,7 @@
       time: 45,
       running: false,
       activeIdx: 0,
+      started: false, // Tracks if draft has officially kicked off
       players: DEFAULT_PLAYERS.map(p => ({ ...p }))
     };
 
@@ -545,7 +575,7 @@
 
     const STORAGE_KEY = 'holidayDraftSetup_v2';
 
-    // The 4 Custom Sounds: Local repository file first, then direct online MP3
+    // The 4 Custom Sounds: Local repository file first, then direct online fallback
     const SOUND_SOURCES = {
       draft_chime: [
         'draft_chime.mp3',
@@ -735,6 +765,7 @@
     function resetDefaults() {
       state.players = DEFAULT_PLAYERS.map(p => ({ ...p }));
       state.activeIdx = 0;
+      state.started = false;
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       renderSetupForm();
       updateDashboard();
@@ -775,7 +806,7 @@
       });
       saveSetupLocally();
       pushState();
-      playSound('draft_chime');
+      // Completely silent start: no chime on connect
       updateDashboard();
       setMode('command');
     }
@@ -866,7 +897,13 @@
     function startTimer() {
       if (state.running || state.time <= 0) return;
       state.running = true;
-      // Completely silent start: no beep!
+
+      // Draft chime plays ONCE and ONLY ONCE on the very first start!
+      if (!state.started) {
+        state.started = true;
+        playSound('draft_chime');
+      }
+
       pushState();
       updateDashboard();
 
@@ -877,7 +914,7 @@
           if (state.time === 0) {
             state.running = false;
             clearInterval(timerId);
-            // Plays only the custom Halo "Round Over" MP3
+            // Halo Announcer: "Round Over" at 00:00
             playSound('round_over');
           }
           pushState();
@@ -906,7 +943,7 @@
       state.time = 45;
       state.running = false;
       clearInterval(timerId);
-      playSound('draft_chime');
+      // Quiet advance: no chime on every sibling change
       pushState();
       updateDashboard();
     }
