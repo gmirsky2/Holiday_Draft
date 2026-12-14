@@ -497,7 +497,7 @@
       </div>
     </div>
 
-    <!-- Themed Game Sounds -->
+    <!-- The 4 Pure Audio Custom Sounds (Zero Synth Beeps) -->
     <div class="cmd-section">
       <h2>Game Sounds</h2>
       <div class="btn-grid" style="margin-bottom: 10px;">
@@ -540,13 +540,12 @@
     let wsClient = null;
     let activeTopic = null;
     let tvLinked = false;
-    let audioCtx = null;
     const clientId = 'draft_' + Math.random().toString(16).substring(2, 10);
     let roomCode = Math.floor(1000 + Math.random() * 9000).toString();
 
     const STORAGE_KEY = 'holidayDraftSetup_v2';
 
-    // Game Audio Source Mappings (Local repo files with direct online fallbacks)
+    // The 4 Custom Sounds: Local repository file first, then direct online MP3
     const SOUND_SOURCES = {
       draft_chime: [
         'draft_chime.mp3',
@@ -563,9 +562,6 @@
       applause: [
         'applause.mp3',
         'https://www.myinstants.com/media/sounds/applause.mp3'
-      ],
-      clock_start: [
-        'clock_start.mp3'
       ]
     };
 
@@ -573,17 +569,6 @@
       'wss://broker.emqx.io:8084/mqtt',
       'wss://broker.hivemq.com:8884/mqtt'
     ];
-
-    function getAudioCtx() {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-      return audioCtx;
-    }
 
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('tvCode').textContent = roomCode;
@@ -661,7 +646,6 @@
     }
 
     function openTVMode() {
-      getAudioCtx();
       activeTopic = 'holiday-draft/' + roomCode;
       document.getElementById('tvCode').textContent = roomCode;
 
@@ -786,7 +770,6 @@
       updateDashboard();
     }
     function saveSetup() {
-      getAudioCtx();
       state.players.forEach((p, i) => {
         if (!p.name || !p.name.trim()) p.name = `GM ${i + 1}`;
       });
@@ -853,85 +836,27 @@
       }
     }
 
-    // --- GAME AUDIO SYSTEM ---
+    // --- PURE AUDIO SYSTEM (NO SYNTH BEAT / NO OSCILLATOR BEEP) ---
     function playSound(type, broadcast = true) {
-      const sources = SOUND_SOURCES[type] || [];
-      tryAudioSources(sources, 0, () => {
-        playSyntheticGameAudio(type);
-      });
+      const sources = SOUND_SOURCES[type];
+      if (sources && sources.length) {
+        playAudioFallback(sources, 0);
+      }
 
       if (broadcast) {
         wsPublish({ type: 'sound', sound: type });
       }
     }
 
-    function tryAudioSources(sources, idx, fallbackFn) {
-      if (!sources || idx >= sources.length) {
-        if (fallbackFn) fallbackFn();
-        return;
-      }
+    function playAudioFallback(sources, idx) {
+      if (!sources || idx >= sources.length) return; // Stays silent if audio not found - no beeps!
       const audio = new Audio(sources[idx]);
       const promise = audio.play();
       if (promise !== undefined) {
         promise.catch(() => {
-          tryAudioSources(sources, idx + 1, fallbackFn);
+          playAudioFallback(sources, idx + 1);
         });
       }
-    }
-
-    function playSyntheticGameAudio(type) {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-
-      if (type === 'draft_chime') {
-        playTubularBell(740, now, 1.4);
-        playTubularBell(587, now + 0.55, 2.0);
-      } else if (type === 'clock_start') {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(440, now);
-        osc.frequency.exponentialRampToValueAtTime(880, now + 0.15);
-        gain.gain.setValueAtTime(0.2, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(now); osc.stop(now + 0.25);
-      } else if (type === 'round_over') {
-        // Deep resonant dramatic gong if file not yet loaded
-        playTubularBell(146.83, now, 2.5); // D3 gong
-      } else if (type === 'coin') {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(987, now);
-        osc.frequency.setValueAtTime(1318, now + 0.08);
-        gain.gain.setValueAtTime(0.25, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(now); osc.stop(now + 0.4);
-      } else if (type === 'applause') {
-        [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
-          playTubularBell(f, now + (i * 0.08), 1.0);
-        });
-      }
-    }
-
-    function playTubularBell(freq, start, duration) {
-      const ctx = getAudioCtx();
-      [freq, freq * 2.01, freq * 3.02].forEach((f, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(f, start);
-        const amp = (0.35 / (idx + 1));
-        gain.gain.setValueAtTime(amp, start);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(start);
-        osc.stop(start + duration);
-      });
     }
 
     function pushState() {
@@ -941,7 +866,7 @@
     function startTimer() {
       if (state.running || state.time <= 0) return;
       state.running = true;
-      playSound('clock_start');
+      // Completely silent start: no beep!
       pushState();
       updateDashboard();
 
@@ -952,7 +877,7 @@
           if (state.time === 0) {
             state.running = false;
             clearInterval(timerId);
-            // Halo Announcer: "Round Over" at 00:00
+            // Plays only the custom Halo "Round Over" MP3
             playSound('round_over');
           }
           pushState();
