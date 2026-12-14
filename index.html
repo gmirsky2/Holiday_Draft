@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>The Holiday Draft Console</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet" />
   
-  <!-- WebFont CDN: Loads Freshman Varsity font automatically -->
+  <!-- WebFont CDN: Freshman Varsity font -->
   <link href="https://fonts.cdnfonts.com/css/freshman" rel="stylesheet" />
   
-  <!-- Robust Secure WebSockets via MQTT.js -->
+  <!-- MQTT WebSockets -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.17.0/mqtt.min.js"></script>
   <script>
     if (typeof mqtt === 'undefined') {
@@ -21,30 +21,28 @@
 
   <style>
     :root {
-      --turf: #0f0f0f;
-      --turf-light: #1a1a1a;
-      --gold: #d4af37;
-      --gold-glow: rgba(212, 175, 55, 0.4);
-      --red: #b33939;
-      --green: #218c53;
-      --cream: #f4f0ea;
-      --dark: #0f1411;
+      --bg: #090d16;
+      --card: #131926;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-hover: #182030;
+      --gold: #e5b842;
+      --gold-glow: rgba(229, 184, 66, 0.3);
+      --red: #ef4444;
+      --green: #10b981;
+      --cream: #f8fafc;
+      --muted: #94a3b8;
       --accent: var(--gold);
-      --accent-glow: rgba(212, 175, 55, 0.4);
-      --accent-soft: rgba(212, 175, 55, 0.15);
+      --accent-glow: rgba(229, 184, 66, 0.25);
+      --accent-soft: rgba(229, 184, 66, 0.12);
     }
 
-    body[data-accent] {
-      --accent-glow: color-mix(in srgb, var(--accent) 40%, transparent);
-      --accent-soft: color-mix(in srgb, var(--accent) 15%, transparent);
-    }
-    body[data-accent="gold"]   { --accent: #d4af37; }
-    body[data-accent="red"]    { --accent: #d64545; }
-    body[data-accent="blue"]   { --accent: #4d9fec; }
-    body[data-accent="green"]  { --accent: #45b36b; }
-    body[data-accent="orange"] { --accent: #f2a03d; }
-    body[data-accent="purple"] { --accent: #9b59b6; }
-    body[data-accent="pink"]   { --accent: #f06292; }
+    body[data-accent="gold"]   { --accent: #e5b842; }
+    body[data-accent="red"]    { --accent: #f43f5e; }
+    body[data-accent="blue"]   { --accent: #38bdf8; }
+    body[data-accent="green"]  { --accent: #34d399; }
+    body[data-accent="orange"] { --accent: #fb923c; }
+    body[data-accent="purple"] { --accent: #a855f7; }
+    body[data-accent="pink"]   { --accent: #f472b6; }
 
     * { 
       box-sizing: border-box; 
@@ -55,7 +53,7 @@
     }
 
     body {
-      background: var(--turf);
+      background: var(--bg);
       color: var(--cream);
       font-family: 'Barlow', sans-serif;
       min-height: 100dvh;
@@ -65,6 +63,7 @@
     /* VIEW CONTAINERS */
     #setupView, #tvView, #commandView { display: none; }
 
+    /* SETUP SCREEN */
     body.mode-setup #setupView {
       display: grid;
       grid-template-columns: 1.55fr 1fr;
@@ -72,37 +71,16 @@
       gap: 16px;
       height: 100dvh;
       width: 100%;
-      padding: 18px;
+      padding: 20px;
       overflow: hidden;
     }
 
-    body.mode-tv #tvView {
-      display: block;
-      height: 100dvh;
-      padding: 24px;
-      overflow: hidden;
-    }
-
-    /* ADAPTIVE FULL-SCREEN MOBILE REMOTE */
-    body.mode-command #commandView {
-      display: flex;
-      flex-direction: column;
-      height: 100dvh;
-      max-height: 100dvh;
-      width: 100%;
-      padding: 10px;
-      gap: 8px;
-      overflow: hidden;
-      box-sizing: border-box;
-    }
-
-    /* SETUP SCREEN STYLES */
     .setup-card {
-      background: var(--turf-light);
-      border: 2px solid var(--accent);
-      border-radius: 14px;
-      padding: 18px 20px;
-      transition: all 0.3s ease;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
     }
     .setup-card.draft-card {
       grid-column: 1;
@@ -120,62 +98,49 @@
       grid-row: 2;
       align-self: start;
       display: flex;
-      gap: 0;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 2px solid var(--accent);
-    }
-
-    .setup-card.locked-warning {
-      background: linear-gradient(135deg, rgba(255,0,0,0.15), rgba(255,0,0,0.05));
-      border-color: #ff4444;
-      box-shadow: 0 0 20px rgba(255,0,0,0.3), 0 0 40px rgba(255,0,0,0.2);
-      animation: pulseWarning 0.8s ease 2;
-    }
-    @keyframes pulseWarning {
-      0% { transform: scale(1); box-shadow: 0 0 15px rgba(255,0,0,0.3); }
-      50% { transform: scale(1.02); box-shadow: 0 0 30px rgba(255,0,0,0.5); }
-      100% { transform: scale(1); box-shadow: 0 0 15px rgba(255,0,0,0.3); }
+      gap: 8px;
+      margin-top: 4px;
     }
 
     .setup-card h2 {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 20px;
-      color: var(--accent);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--cream);
+      letter-spacing: 0.04em;
       text-transform: uppercase;
     }
     .setup-card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      padding-bottom: 8px;
-      margin-bottom: 12px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
       flex: none;
     }
     .reset-btn {
-      background: none;
-      border: 1px solid rgba(255,255,255,0.2);
-      color: var(--cream);
-      opacity: 0.7;
-      padding: 4px 10px;
-      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 8px;
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 13px;
+      font-size: 14px;
+      font-weight: 600;
       text-transform: uppercase;
       cursor: pointer;
     }
-    .reset-btn:hover { opacity: 1; border-color: var(--accent); color: var(--accent); }
 
     #playerSetupList {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      gap: 12px;
       overflow-y: auto;
       flex: 1;
       min-height: 0;
       align-content: start;
-      padding-right: 2px;
+      padding-right: 4px;
     }
 
     @media (max-width: 768px) {
@@ -183,9 +148,8 @@
         display: flex;
         flex-direction: column;
         height: 100dvh;
-        padding: 12px;
-        gap: 10px;
-        overflow: hidden;
+        padding: 14px;
+        gap: 12px;
       }
       #syncCard { order: 1; flex: none; }
       .setup-card.draft-card { order: 2; flex: 1; min-height: 0; }
@@ -195,31 +159,33 @@
 
     .player-row {
       display: flex;
-      gap: 8px;
+      gap: 10px;
       align-items: center;
-      background: rgba(0,0,0,0.35);
-      padding: 10px 12px;
-      border-radius: 8px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--card-border);
+      padding: 12px;
+      border-radius: 12px;
     }
     .player-row input[type="text"] {
       width: 100%;
-      background: #111;
-      border: 1px solid rgba(255,255,255,0.2);
+      background: #0d121c;
+      border: 1px solid rgba(255,255,255,0.12);
       color: var(--cream);
-      padding: 7px 10px;
-      border-radius: 6px;
+      padding: 9px 12px;
+      border-radius: 8px;
       font-family: 'Barlow', sans-serif;
       font-size: 15px;
+      font-weight: 600;
       margin-bottom: 8px;
     }
     .color-select {
       display: flex;
-      gap: 6px;
+      gap: 7px;
       flex-wrap: wrap;
     }
     .color-dot {
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       border: 2px solid transparent;
       cursor: pointer;
@@ -227,98 +193,135 @@
     .color-dot.selected {
       border-color: #fff;
       transform: scale(1.15);
-      box-shadow: 0 0 8px rgba(255,255,255,0.6);
+      box-shadow: 0 0 10px rgba(255,255,255,0.5);
     }
 
     .add-player-btn {
       flex: none;
-      background: #25382e;
+      background: rgba(255,255,255,0.04);
       color: var(--cream);
-      border: 1px dashed var(--accent);
+      border: 1px dashed rgba(255,255,255,0.2);
       width: 100%;
-      padding: 10px;
-      border-radius: 8px;
+      padding: 12px;
+      border-radius: 10px;
       font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 800;
+      font-weight: 700;
       font-size: 16px;
       text-transform: uppercase;
       cursor: pointer;
       margin-top: 10px;
     }
 
-    #btnLockIn:disabled {
-      pointer-events: none;
-      opacity: 0.4;
+    .btn-tv-mode {
+      flex: 1;
+      background: #182030;
+      border: 1px solid var(--card-border);
+      color: var(--cream);
+      padding: 18px 12px;
+      border-radius: 14px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn-lock-in {
+      flex: 1.5;
+      background: var(--gold);
+      border: none;
+      color: #0b0f17;
+      padding: 18px 12px;
+      border-radius: 14px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn-lock-in:disabled {
+      opacity: 0.35;
       cursor: not-allowed;
     }
 
     /* TV DASHBOARD STYLES */
+    body.mode-tv #tvView {
+      display: block;
+      height: 100dvh;
+      padding: 28px;
+      overflow: hidden;
+    }
     .tv-grid {
       display: grid;
-      grid-template-columns: 1fr 400px;
-      gap: 30px;
-      height: calc(100dvh - 48px);
+      grid-template-columns: 1fr 420px;
+      gap: 32px;
+      height: calc(100dvh - 56px);
       align-items: stretch;
     }
     .tv-grid .left {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 20px;
+      gap: 24px;
       min-height: 0;
-    }
-    @media (max-width: 900px) {
-      .tv-grid { grid-template-columns: 1fr; height: auto; }
     }
     .timer-card {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, #050505, #111111);
-      border: 4px solid var(--accent);
-      border-radius: 20px;
+      background: radial-gradient(circle at center, #161e2e 0%, #0d121c 100%);
+      border: 3px solid var(--accent);
+      border-radius: 28px;
       padding: 30px;
       text-align: center;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.7), inset 0 0 50px rgba(0,0,0,0.9);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 60px rgba(0,0,0,0.6);
       min-height: 0;
     }
     .timer-clock {
       font-family: 'Freshman', 'Barlow Condensed', sans-serif;
-      font-size: clamp(96px, 15vw, 180px);
+      font-size: clamp(110px, 16vw, 190px);
       color: #fff;
-      text-shadow: 0 0 30px var(--accent);
+      text-shadow: 0 0 40px var(--accent-glow);
       line-height: 1;
       letter-spacing: 0.04em;
     }
     .timer-clock.expired { color: var(--red); animation: pulse 1s infinite alternate; }
-    @keyframes pulse { 0% { opacity: 1; } 100% { opacity: 0.6; } }
+    @keyframes pulse { 0% { opacity: 1; } 100% { opacity: 0.5; } }
 
     .active-player-banner {
       background: var(--accent);
-      color: #121212;
-      border-radius: 14px;
-      padding: 10px 16px;
+      color: #090d16;
+      border-radius: 20px;
+      padding: 22px 32px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      box-shadow: 0 10px 30px var(--accent-glow);
       flex: 0 0 auto;
+    }
+    .active-player-banner .label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 26px;
+      letter-spacing: 0.06em;
+      opacity: 0.9;
     }
     .active-player-banner .name { 
       font-family: 'Freshman', 'Barlow Condensed', sans-serif; 
-      font-size: clamp(26px, 6vw, 38px); 
+      font-size: clamp(36px, 4.5vw, 54px); 
       letter-spacing: 0.02em;
     }
 
     .standings-panel {
-      background: var(--turf-light);
-      border: 2px solid var(--accent-glow);
-      border-radius: 20px;
-      padding: 25px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 24px;
       display: flex;
       flex-direction: column;
       min-height: 0;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
     }
     #tvStandings {
       flex: 1;
@@ -326,162 +329,217 @@
       padding-right: 4px;
     }
     .standing-item {
-      background: rgba(0,0,0,0.3);
-      border-radius: 12px;
-      padding: 16px 18px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 14px;
+      padding: 18px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
-      border: 1px solid rgba(255,255,255,0.05);
-      font-size: 22px;
+      border: 1px solid var(--card-border);
+      font-size: 24px;
       font-family: 'Barlow Condensed', sans-serif;
       text-transform: uppercase;
       font-weight: 700;
     }
-    .standing-item.active { border-color: var(--accent); background: var(--accent-soft); }
+    .standing-item.active { 
+      border-color: var(--accent); 
+      background: var(--accent-soft); 
+    }
     .p-swatch {
       display: inline-block;
-      width: 14px;
-      height: 14px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
-      flex: none;
-      margin-right: 10px;
+      margin-right: 12px;
       vertical-align: middle;
-      box-shadow: 0 0 8px rgba(0,0,0,0.4);
     }
     .p-coins { 
       font-family: 'Freshman', 'Barlow Condensed', sans-serif; 
-      font-size: 26px; 
+      font-size: 28px; 
       color: var(--accent); 
     }
 
-    .coin-icon {
-      display: inline-block;
-      vertical-align: middle;
-      width: 1em;
-      height: 1em;
-      margin-right: 4px;
-      fill: currentColor;
+    /* MODERN PHONE REMOTE LAYOUT */
+    body.mode-command #commandView {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-height: 100dvh;
+      width: 100%;
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      gap: 12px;
+      overflow: hidden;
+      box-sizing: border-box;
+      background: #080b12;
     }
 
-    /* ADAPTIVE MOBILE COMMAND REMOTE STYLES */
-    .big-advance-btn {
-      flex: 1.1;
-      min-height: 56px;
-      max-height: 75px;
+    .remote-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      flex: 0 0 auto;
+    }
+    .remote-active-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .remote-active-info .sub {
+      font-size: 11px;
+      font-family: 'Barlow Condensed', sans-serif;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+    .remote-active-info .main-name {
+      font-family: 'Freshman', 'Barlow Condensed', sans-serif;
+      font-size: 26px;
+      color: var(--cream);
+      letter-spacing: 0.02em;
+    }
+    .remote-top-clock {
+      font-family: 'Freshman', 'Barlow Condensed', sans-serif;
+      font-size: 34px;
+      color: var(--accent);
+      background: rgba(0,0,0,0.3);
+      padding: 4px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      letter-spacing: 0.04em;
+    }
+
+    .remote-advance-btn {
+      flex: 0 0 68px;
       width: 100%;
       background: var(--accent);
-      color: #000;
-      border-radius: 12px;
+      color: #0b0f17;
+      border-radius: 16px;
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 800;
-      font-size: clamp(22px, 5.5vw, 30px);
+      font-size: 24px;
       text-transform: uppercase;
+      letter-spacing: 0.04em;
       border: none;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 6px 20px var(--accent-glow);
     }
-    .big-advance-btn:active { transform: scale(0.98); }
+    .remote-advance-btn:active { transform: scale(0.98); }
 
-    .cmd-section {
-      flex: 1;
+    .remote-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      background: var(--turf-light);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 12px;
-      padding: 8px 12px;
+      justify-content: center;
+      gap: 8px;
+      flex: 1;
       min-height: 0;
     }
-    .cmd-section h2 {
+    .remote-card-label {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: clamp(14px, 3.5vw, 17px);
+      font-size: 13px;
+      font-weight: 700;
       text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 4px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
       flex: 0 0 auto;
     }
-    .cmd-section .btn-grid {
-      flex: 1;
+
+    .btn-row {
       display: grid;
-      gap: 6px;
+      gap: 8px;
+      flex: 1;
       min-height: 0;
     }
-    .btn-grid { display: grid; grid-template-columns: repeat(2, 1fr); }
-    .btn-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .btn-row.cols-2 { grid-template-columns: 1fr 1fr; }
+    .btn-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
 
-    button.action {
+    button.btn-ctrl {
       width: 100%;
       height: 100%;
+      background: #1a2232;
+      color: var(--cream);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 19px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 6px;
-      background: #25382e;
-      color: var(--cream);
-      border: 1px solid var(--accent-glow);
-      border-radius: 8px;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 800;
-      font-size: clamp(17px, 4.5vw, 24px);
-      text-transform: uppercase;
-      cursor: pointer;
+      gap: 6px;
     }
-    button.action:active { transform: scale(0.96); }
-    button.primary { background: var(--accent); color: #000; border: none; }
-    button.success { background: var(--green); border: none; }
-    button.danger { background: var(--red); border: none; }
+    button.btn-ctrl:active { transform: scale(0.97); background: #222d42; }
 
-    .cmd-clock {
-      font-family: 'Freshman', 'Barlow Condensed', sans-serif;
-      font-size: clamp(20px, 5vw, 28px);
-      background: rgba(0,0,0,0.25);
-      padding: 4px 10px;
-      border-radius: 8px;
+    button.btn-start {
+      background: #065f46;
+      border-color: #059669;
+      color: #ecfdf5;
     }
+    button.btn-start:active { background: #047857; }
+
+    button.btn-pause {
+      background: #7f1d1d;
+      border-color: #dc2626;
+      color: #fef2f2;
+    }
+    button.btn-pause:active { background: #991b1b; }
+
+    button.btn-sound {
+      background: #141b29;
+      border-color: rgba(255, 255, 255, 0.09);
+      font-size: 17px;
+    }
+    button.btn-sound:active { background: #1f293d; }
   </style>
 </head>
 <body class="mode-setup" data-accent="gold">
 
-  <!-- SETUP VIEW -->
+  <!-- ==================== SETUP VIEW ==================== -->
   <div id="setupView">
-    <!-- Left: Draft Setup -->
     <div class="setup-card draft-card">
       <div class="setup-card-header">
-        <h2>Draft Setup: Names &amp; Team Colors</h2>
+        <h2>Draft Setup</h2>
         <button class="reset-btn" onclick="resetDefaults()">Reset Defaults</button>
       </div>
       <div id="playerSetupList"></div>
       <button class="add-player-btn" onclick="addPlayer()">+ Add Player</button>
     </div>
 
-    <!-- Top Right: Sync TV -->
+    <!-- Sync TV -->
     <div class="setup-card" id="syncCard">
       <div class="setup-card-header">
-        <h2>Sync TV</h2>
-        <span id="syncStatus" style="font-family:'Barlow Condensed'; font-size:14px; color:var(--green); text-transform:uppercase; opacity:0;">✓ Phone Linked</span>
+        <h2>Sync TV Screen</h2>
+        <span id="syncStatus" style="font-family:'Barlow Condensed'; font-size:14px; font-weight:700; color:var(--green); text-transform:uppercase; opacity:0;">✓ Connected</span>
       </div>
       <div style="display:flex; align-items:center; gap:10px;">
-        <input type="text" id="remoteCodeInput" inputmode="numeric" maxlength="4" placeholder="Code" style="background:#111; border:1px solid var(--accent); color:var(--cream); padding:10px 12px; border-radius:6px; font-size:18px; width:100px; text-align:center; letter-spacing:0.12em; flex:1;" />
-        <button id="btnLink" onclick="connectToTV()" style="background:var(--accent); color:#000; border:none; padding:11px 18px; font-weight:800; border-radius:6px; cursor:pointer; font-family:'Barlow Condensed'; font-size:18px; flex:1; text-transform:uppercase;">Link</button>
+        <input type="text" id="remoteCodeInput" inputmode="numeric" maxlength="4" placeholder="Code" style="background:#0d121c; border:1px solid rgba(255,255,255,0.15); color:var(--cream); padding:12px; border-radius:10px; font-size:20px; width:110px; text-align:center; font-weight:700; letter-spacing:0.12em; flex:1;" />
+        <button id="btnLink" onclick="connectToTV()" style="background:var(--card-hover); color:var(--cream); border:1px solid var(--card-border); padding:13px 20px; font-weight:800; border-radius:10px; cursor:pointer; font-family:'Barlow Condensed'; font-size:18px; flex:1; text-transform:uppercase;">Link</button>
       </div>
-      <div style="margin-top:10px; font-size:13px; color:var(--cream); opacity:0.7;">Enter the 4-digit code from your TV, then press Link.</div>
+      <div style="margin-top:10px; font-size:13px; color:var(--muted);">Open <strong>TV Dashboard</strong> on the TV, enter its 4-digit code here, and tap Link.</div>
     </div>
 
-    <!-- Right Below Sync: Buttons -->
+    <!-- Split Buttons -->
     <div class="split-actions">
-      <button onclick="openTVMode()" style="flex:1; background:#1a1a1a; border:none; color:var(--accent); padding:16px 10px; font-family:'Barlow Condensed'; font-weight:800; font-size:clamp(16px, 1.5vw, 20px); cursor:pointer; text-transform:uppercase;">TV Dashboard</button>
-      <div style="flex:1.6; display:flex;" onclick="onLockInWrapClick()">
-        <button id="btnLockIn" onclick="saveSetup()" disabled style="flex:1; width:100%; background:var(--accent); border:none; border-left:2px solid var(--accent); color:#000; padding:16px 10px; font-family:'Barlow Condensed'; font-weight:800; font-size:clamp(17px, 1.7vw, 22px); cursor:pointer; text-transform:uppercase;">Lock In &amp; Start ➔</button>
-      </div>
+      <button class="btn-tv-mode" onclick="openTVMode()">📺 TV Dashboard</button>
+      <button id="btnLockIn" class="btn-lock-in" onclick="saveSetup()" disabled>Lock In &amp; Start ➔</button>
     </div>
   </div>
 
-  <!-- TV VIEW -->
+  <!-- ==================== TV DASHBOARD VIEW ==================== -->
   <div id="tvView">
     <div class="tv-grid">
       <div class="left">
@@ -489,72 +547,80 @@
           <div id="tvClock" class="timer-clock">00:45</div>
         </div>
         <div class="active-player-banner">
-          <span style="font-family:'Barlow Condensed'; font-weight:800; text-transform:uppercase; font-size:24px;">On The Clock:</span>
+          <span class="label">On The Clock</span>
           <span id="tvActivePlayer" class="name">—</span>
         </div>
       </div>
       <div class="standings-panel">
         <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:20px;">
-          <h2 style="font-family:'Barlow Condensed'; color:var(--accent); text-transform:uppercase; font-size:22px;">Live Scoreboard</h2>
-          <span id="tvCode" style="font-family:'Barlow Condensed'; font-size:18px; color:rgba(255,255,255,0.15); user-select:none; letter-spacing:0.08em;"></span>
+          <h2 style="font-family:'Barlow Condensed'; color:var(--cream); text-transform:uppercase; font-size:24px; font-weight:700;">Live Scoreboard</h2>
+          <span id="tvCode" style="font-family:'Barlow Condensed'; font-size:19px; color:rgba(255,255,255,0.16); user-select:none; letter-spacing:0.1em; font-weight:700;"></span>
         </div>
         <div id="tvStandings"></div>
       </div>
     </div>
   </div>
 
-  <!-- ADAPTIVE FULL-SCREEN COMMAND REMOTE -->
+  <!-- ==================== MODERN MOBILE REMOTE ==================== -->
   <div id="commandView">
-    <div class="active-player-banner">
-      <span id="cmdActivePlayer" class="name">Loading...</span>
-      <span id="cmdClock" class="cmd-clock">00:45</span>
+    <!-- Turn Banner -->
+    <div class="remote-top-bar">
+      <div class="remote-active-info">
+        <span class="sub">On The Clock</span>
+        <span id="cmdActivePlayer" class="main-name">Loading...</span>
+      </div>
+      <div id="cmdClock" class="remote-top-clock">00:45</div>
     </div>
 
-    <button class="big-advance-btn" onclick="nextPlayer()">Next Sibling ➔</button>
+    <!-- Big Action Button -->
+    <button class="remote-advance-btn" onclick="sendCmd('next_player')">Next Sibling ➔</button>
 
-    <div class="cmd-section">
-      <h2>Draft Timer</h2>
-      <div class="btn-grid" style="margin-bottom:6px;">
-        <button class="action success" onclick="startTimer()">▶ Start</button>
-        <button class="action danger" onclick="pauseTimer()">⏸ Pause</button>
+    <!-- Timer Card -->
+    <div class="remote-card">
+      <span class="remote-card-label">Draft Timer Controls</span>
+      <div class="btn-row cols-2" style="flex:1.2;">
+        <button class="btn-ctrl btn-start" onclick="sendCmd('start')">▶ Start</button>
+        <button class="btn-ctrl btn-pause" onclick="sendCmd('pause')">⏸ Pause</button>
       </div>
-      <div class="btn-grid cols-3">
-        <button class="action" onclick="setTimer(45)">45s</button>
-        <button class="action" onclick="setTimer(20)">20s</button>
-        <button class="action" onclick="setTimer(60)">60s</button>
+      <div class="btn-row cols-3">
+        <button class="btn-ctrl" onclick="sendCmd('set_time', 45)">45s</button>
+        <button class="btn-ctrl" onclick="sendCmd('set_time', 20)">20s</button>
+        <button class="btn-ctrl" onclick="sendCmd('set_time', 60)">60s</button>
       </div>
     </div>
 
-    <div class="cmd-section">
-      <h2>Coins ($)</h2>
-      <div class="btn-grid">
-        <button class="action primary" onclick="adjustCoins(1)">+1 Coin</button>
-        <button class="action danger" onclick="adjustCoins(-1)">-1 Coin</button>
+    <!-- Coins Card -->
+    <div class="remote-card">
+      <span class="remote-card-label">Coin Bank ($)</span>
+      <div class="btn-row cols-2">
+        <button class="btn-ctrl" onclick="sendCmd('adjust_coins', 1)">+1 Coin</button>
+        <button class="btn-ctrl" onclick="sendCmd('adjust_coins', -1)">-1 Coin</button>
       </div>
     </div>
 
-    <div class="cmd-section">
-      <h2>Game Sounds</h2>
-      <div class="btn-grid" style="margin-bottom:6px;">
-        <button class="action primary" onclick="playSound('draft_chime')">🎺 Draft Chime</button>
-        <button class="action danger" onclick="playSound('round_over')">🎮 Round Over</button>
+    <!-- Soundboard Card -->
+    <div class="remote-card">
+      <span class="remote-card-label">Game Soundboard</span>
+      <div class="btn-row cols-2">
+        <button class="btn-ctrl btn-sound" onclick="sendCmd('play_sound', 'draft_chime')">🎺 Draft Chime</button>
+        <button class="btn-ctrl btn-sound" onclick="sendCmd('play_sound', 'round_over')">🎮 Round Over</button>
       </div>
-      <div class="btn-grid">
-        <button class="action" onclick="playSound('coin')">🪙 Coin Ding</button>
-        <button class="action" onclick="playSound('applause')">👏 Applause</button>
+      <div class="btn-row cols-2">
+        <button class="btn-ctrl btn-sound" onclick="sendCmd('play_sound', 'coin')">🪙 Coin Ding</button>
+        <button class="btn-ctrl btn-sound" onclick="sendCmd('play_sound', 'applause')">👏 Applause</button>
       </div>
     </div>
   </div>
 
   <script>
     const availableColors = [
-      { name: 'gold', hex: '#d4af37' },
-      { name: 'red', hex: '#d64545' },
-      { name: 'blue', hex: '#4d9fec' },
-      { name: 'green', hex: '#45b36b' },
-      { name: 'orange', hex: '#f2a03d' },
-      { name: 'purple', hex: '#9b59b6' },
-      { name: 'pink', hex: '#f06292' }
+      { name: 'gold', hex: '#e5b842' },
+      { name: 'red', hex: '#f43f5e' },
+      { name: 'blue', hex: '#38bdf8' },
+      { name: 'green', hex: '#34d399' },
+      { name: 'orange', hex: '#fb923c' },
+      { name: 'purple', hex: '#a855f7' },
+      { name: 'pink', hex: '#f472b6' }
     ];
 
     const DEFAULT_PLAYERS = [
@@ -571,19 +637,17 @@
       players: DEFAULT_PLAYERS.map(p => ({ ...p }))
     };
 
-    let timerId = null;
+    let isHost = false; // TV is TRUE (Authority), Phone is FALSE (Remote)
+    let tvTimerId = null;
     let wsClient = null;
     let activeTopic = null;
     let tvLinked = false;
-    let hasLinkedChimePlayed = false;
-    let wakeLockSentinel = null;
 
     const clientId = 'draft_' + Math.random().toString(16).substring(2, 10);
     let roomCode = Math.floor(1000 + Math.random() * 9000).toString();
 
-    const STORAGE_KEY = 'holidayDraftSetup_v2';
+    const STORAGE_KEY = 'holidayDraftSetup_v3';
 
-    // The 4 Custom Sounds: Local repository file first, then direct online fallback
     const SOUND_SOURCES = {
       draft_chime: [
         'draft_chime.mp3',
@@ -608,25 +672,12 @@
       'wss://broker.hivemq.com:8884/mqtt'
     ];
 
-    // --- SCREEN WAKE LOCK: Keeps phone/TV from going to sleep or turning black ---
+    // Wake lock on TV and Phone
     async function requestWakeLock() {
       if ('wakeLock' in navigator) {
-        try {
-          wakeLockSentinel = await navigator.wakeLock.request('screen');
-          wakeLockSentinel.addEventListener('release', () => {
-            wakeLockSentinel = null;
-          });
-        } catch (e) {}
+        try { await navigator.wakeLock.request('screen'); } catch(e) {}
       }
     }
-
-    document.addEventListener('visibilitychange', async () => {
-      if (document.visibilityState === 'visible' && !wakeLockSentinel) {
-        if (document.body.classList.contains('mode-command') || document.body.classList.contains('mode-tv')) {
-          await requestWakeLock();
-        }
-      }
-    });
 
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('tvCode').textContent = roomCode;
@@ -644,12 +695,9 @@
         .replace(/'/g, '&#39;');
     }
 
-    // --- WEBSOCKET / MQTT NETWORKING ---
+    // --- WEBSOCKET / MQTT ARCHITECTURE ---
     function initMqtt(brokerIndex = 0, onConnect) {
-      if (typeof mqtt === 'undefined') {
-        alert('WebSocket library loading... Please check internet and refresh.');
-        return null;
-      }
+      if (typeof mqtt === 'undefined') return null;
       if (wsClient && wsClient.connected) {
         if (onConnect) onConnect();
         return wsClient;
@@ -679,15 +727,29 @@
           const data = JSON.parse(message.toString());
           if (!data || data.sender === clientId) return;
 
-          if (data.type === 'ping') {
-            wsPublish({ type: 'pong' });
-          } else if (data.type === 'pong') {
-            onPhoneLinked();
-          } else if (data.type === 'state') {
-            state = data.state;
-            updateDashboard();
-          } else if (data.type === 'sound') {
-            playSound(data.sound, false);
+          // TV (HOST) RECEIVES COMMANDS FROM PHONE
+          if (isHost) {
+            if (data.type === 'phone_connect') {
+              // TV adopts phone's roster if received
+              if (data.players && data.players.length) {
+                state.players = data.players;
+              }
+              wsPublish({ type: 'tv_pong' });
+              broadcastState();
+            } else if (data.type === 'cmd') {
+              handleHostCommand(data.action, data.payload);
+            }
+          } 
+          // PHONE RECEIVES STATE UPDATES FROM TV
+          else {
+            if (data.type === 'tv_pong') {
+              onPhoneLinked();
+            } else if (data.type === 'sync_state') {
+              state = data.state;
+              updateDashboard();
+            } else if (data.type === 'sound') {
+              playSoundLocally(data.sound);
+            }
           }
         } catch (e) {}
       });
@@ -703,7 +765,9 @@
       }
     }
 
+    // --- TV HOST AUTHORITY LOGIC ---
     function openTVMode() {
+      isHost = true;
       requestWakeLock();
       activeTopic = 'holiday-draft/' + roomCode;
       document.getElementById('tvCode').textContent = roomCode;
@@ -715,30 +779,72 @@
       setMode('tv');
     }
 
+    function handleHostCommand(action, payload) {
+      if (action === 'start') {
+        if (state.running || state.time <= 0) return;
+        state.running = true;
+        clearInterval(tvTimerId);
+        tvTimerId = setInterval(() => {
+          if (state.time > 0) {
+            state.time--;
+            if (state.time === 0) {
+              state.running = false;
+              clearInterval(tvTimerId);
+              // TV plays round_over on its speakers
+              playSoundLocally('round_over');
+              wsPublish({ type: 'sound', sound: 'round_over' });
+            }
+            broadcastState();
+            updateDashboard();
+          }
+        }, 1000);
+      } else if (action === 'pause') {
+        state.running = false;
+        clearInterval(tvTimerId);
+      } else if (action === 'set_time') {
+        state.time = payload;
+        state.running = false;
+        clearInterval(tvTimerId);
+      } else if (action === 'next_player') {
+        state.activeIdx = (state.activeIdx + 1) % state.players.length;
+        state.time = 45;
+        state.running = false;
+        clearInterval(tvTimerId);
+      } else if (action === 'adjust_coins') {
+        state.players[state.activeIdx].coins += payload;
+        playSoundLocally('coin');
+        wsPublish({ type: 'sound', sound: 'coin' });
+      } else if (action === 'play_sound') {
+        playSoundLocally(payload);
+        wsPublish({ type: 'sound', sound: payload });
+      }
+
+      broadcastState();
+      updateDashboard();
+    }
+
+    function broadcastState() {
+      if (isHost) {
+        wsPublish({ type: 'sync_state', state: state });
+      }
+    }
+
+    // --- PHONE REMOTE LOGIC ---
     let pingInterval = null;
     function connectToTV() {
       requestWakeLock();
-
-      // Plays Draft Chime ONCE and ONLY ONCE on the initial Link button press
-      if (!hasLinkedChimePlayed) {
-        hasLinkedChimePlayed = true;
-        playSound('draft_chime');
-      }
-
       const input = document.getElementById('remoteCodeInput');
       const code = input.value.replace(/\D/g, '').trim();
       input.value = code;
 
       if (code.length !== 4) {
-        setSyncStatus('Enter the 4-digit code shown on the TV', '#ff6666');
-        onLockInWrapClick();
+        alert('Enter the 4-digit code shown on the TV');
         return;
       }
 
       const btnLink = document.getElementById('btnLink');
       btnLink.textContent = 'Linking...';
       btnLink.disabled = true;
-      setSyncStatus('Connecting...', '#d4af37');
 
       activeTopic = 'holiday-draft/' + code;
 
@@ -748,12 +854,13 @@
           let attempts = 0;
           pingInterval = setInterval(() => {
             attempts++;
-            wsPublish({ type: 'ping' });
+            // Send phone connect request with phone's configured players
+            wsPublish({ type: 'phone_connect', players: state.players });
             if (attempts > 8 && !tvLinked) {
               clearInterval(pingInterval);
               btnLink.textContent = 'Link';
               btnLink.disabled = false;
-              setSyncStatus(`Could not reach TV ${code} — is it open?`, '#ff6666');
+              alert(`Could not find TV ${code}. Ensure TV Dashboard is open.`);
             }
           }, 600);
         });
@@ -767,14 +874,83 @@
 
       const btnLink = document.getElementById('btnLink');
       btnLink.textContent = 'Linked';
+      btnLink.style.background = '#065f46';
       btnLink.disabled = false;
       document.getElementById('btnLockIn').disabled = false;
-      document.getElementById('syncCard').classList.remove('locked-warning');
-      setSyncStatus('✓ Phone Linked', '#45b36b');
-
-      pushState();
+      document.getElementById('syncStatus').style.opacity = '1';
     }
 
+    function sendCmd(action, payload = null) {
+      // Phone fires command to TV
+      wsPublish({ type: 'cmd', action: action, payload: payload });
+      if (action === 'play_sound') {
+        playSoundLocally(payload);
+      }
+    }
+
+    // --- AUDIO SYSTEM (ONLY PLAYS WHEN EXPLICITLY CALLED) ---
+    function playSoundLocally(type) {
+      const sources = SOUND_SOURCES[type];
+      if (!sources || !sources.length) return;
+      playAudioList(sources, 0);
+    }
+
+    function playAudioList(sources, idx) {
+      if (!sources || idx >= sources.length) return;
+      const audio = new Audio(sources[idx]);
+      const p = audio.play();
+      if (p !== undefined) {
+        p.catch(() => playAudioList(sources, idx + 1));
+      }
+    }
+
+    // --- UI & DASHBOARD RENDERING ---
+    function updateDashboard() {
+      const active = state.players[state.activeIdx] || state.players[0];
+      document.body.setAttribute('data-accent', active.color || 'gold');
+
+      const mins = Math.floor(state.time / 60).toString().padStart(2, '0');
+      const secs = (state.time % 60).toString().padStart(2, '0');
+      const clockStr = `${mins}:${secs}`;
+
+      // TV Elements
+      const tvClock = document.getElementById('tvClock');
+      if (tvClock) {
+        tvClock.textContent = clockStr;
+        tvClock.className = 'timer-clock ' + (state.time === 0 ? 'expired' : '');
+      }
+      const tvActivePlayer = document.getElementById('tvActivePlayer');
+      if (tvActivePlayer) tvActivePlayer.textContent = active.name;
+
+      // Phone Remote Elements
+      const cmdClock = document.getElementById('cmdClock');
+      if (cmdClock) cmdClock.textContent = clockStr;
+
+      const cmdActivePlayer = document.getElementById('cmdActivePlayer');
+      if (cmdActivePlayer) {
+        cmdActivePlayer.textContent = `${active.name} ($${active.coins})`;
+      }
+
+      // Standings on TV
+      const st = document.getElementById('tvStandings');
+      if (st) {
+        st.innerHTML = '';
+        state.players.forEach((p, i) => {
+          const item = document.createElement('div');
+          item.className = 'standing-item ' + (i === state.activeIdx ? 'active' : '');
+          item.innerHTML = `<span><span class="p-swatch" style="background:${colorHex(p.color)}"></span>${escapeHtml(p.name)}</span><span class="p-coins">$${p.coins}</span>`;
+          st.appendChild(item);
+        });
+      }
+    }
+
+    function setMode(mode) {
+      document.body.classList.remove('mode-setup', 'mode-tv', 'mode-command');
+      document.body.classList.add('mode-' + mode);
+      updateDashboard();
+    }
+
+    // --- SETUP LOGIC ---
     function renderSetupForm() {
       const list = document.getElementById('playerSetupList');
       list.innerHTML = '';
@@ -793,7 +969,7 @@
             <input type="text" value="${escapeHtml(p.name)}" oninput="setPlayerName(${idx}, this.value)" placeholder="GM Name" />
             <div class="color-select">${colorDots}</div>
           </div>
-          <button onclick="removePlayer(${idx})" style="background:none; border:none; color:#b33939; font-size:18px; cursor:pointer; padding:0 6px; flex:none;">✕</button>
+          <button onclick="removePlayer(${idx})" style="background:none; border:none; color:#ef4444; font-size:20px; cursor:pointer; padding:0 6px; flex:none;">✕</button>
         `;
         list.appendChild(row);
       });
@@ -802,7 +978,6 @@
     function resetDefaults() {
       state.players = DEFAULT_PLAYERS.map(p => ({ ...p }));
       state.activeIdx = 0;
-      hasLinkedChimePlayed = false;
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       renderSetupForm();
       updateDashboard();
@@ -843,147 +1018,7 @@
         if (!p.name || !p.name.trim()) p.name = `GM ${i + 1}`;
       });
       saveSetupLocally();
-      pushState();
-      updateDashboard();
       setMode('command');
-    }
-
-    function setSyncStatus(text, color) {
-      const el = document.getElementById('syncStatus');
-      el.textContent = text;
-      el.style.color = color || '#45b36b';
-      el.style.opacity = '1';
-    }
-
-    function onLockInWrapClick() {
-      if (document.getElementById('btnLockIn').disabled) {
-        const card = document.getElementById('syncCard');
-        card.classList.remove('locked-warning');
-        void card.offsetWidth;
-        card.classList.add('locked-warning');
-        setSyncStatus('Enter the 4-digit TV code and tap Link first', '#ff6666');
-      }
-    }
-
-    function updateDashboard() {
-      const active = state.players[state.activeIdx] || state.players[0];
-      if (!document.body.classList.contains('mode-setup')) {
-        document.body.setAttribute('data-accent', active.color || 'gold');
-      }
-
-      const mins = Math.floor(state.time / 60).toString().padStart(2, '0');
-      const secs = (state.time % 60).toString().padStart(2, '0');
-      const clockStr = `${mins}:${secs}`;
-
-      const tvClock = document.getElementById('tvClock');
-      tvClock.textContent = clockStr;
-      tvClock.className = 'timer-clock ' + (state.time === 0 ? 'expired' : '');
-      document.getElementById('cmdClock').textContent = clockStr;
-
-      document.getElementById('tvActivePlayer').textContent = active.name;
-      const coinSvg = `<svg class="coin-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="17" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="16" fill="currentColor">$</text></svg>`;
-      document.getElementById('cmdActivePlayer').innerHTML = `${escapeHtml(active.name)} (${coinSvg}${active.coins})`;
-
-      const st = document.getElementById('tvStandings');
-      st.innerHTML = '';
-      state.players.forEach((p, i) => {
-        const item = document.createElement('div');
-        item.className = 'standing-item ' + (i === state.activeIdx ? 'active' : '');
-        item.innerHTML = `<span><span class="p-swatch" style="background:${colorHex(p.color)}"></span>${escapeHtml(p.name)}</span><span class="p-coins">${coinSvg}${p.coins}</span>`;
-        st.appendChild(item);
-      });
-    }
-
-    function setMode(mode) {
-      document.body.classList.remove('mode-setup', 'mode-tv', 'mode-command');
-      document.body.classList.add('mode-' + mode);
-      if (mode === 'setup') {
-        document.body.setAttribute('data-accent', 'gold');
-      } else {
-        updateDashboard();
-      }
-    }
-
-    // --- PURE AUDIO SYSTEM (NO SYNTH BEAT / NO OSCILLATOR BEEP) ---
-    function playSound(type, broadcast = true) {
-      const sources = SOUND_SOURCES[type];
-      if (sources && sources.length) {
-        playAudioFallback(sources, 0);
-      }
-
-      if (broadcast) {
-        wsPublish({ type: 'sound', sound: type });
-      }
-    }
-
-    function playAudioFallback(sources, idx) {
-      if (!sources || idx >= sources.length) return;
-      const audio = new Audio(sources[idx]);
-      const promise = audio.play();
-      if (promise !== undefined) {
-        promise.catch(() => {
-          playAudioFallback(sources, idx + 1);
-        });
-      }
-    }
-
-    function pushState() {
-      wsPublish({ type: 'state', state: state });
-    }
-
-    function startTimer() {
-      if (state.running || state.time <= 0) return;
-      state.running = true;
-      requestWakeLock();
-
-      pushState();
-      updateDashboard();
-
-      clearInterval(timerId);
-      timerId = setInterval(() => {
-        if (state.time > 0) {
-          state.time--;
-          if (state.time === 0) {
-            state.running = false;
-            clearInterval(timerId);
-            playSound('round_over');
-          }
-          pushState();
-          updateDashboard();
-        }
-      }, 1000);
-    }
-
-    function pauseTimer() {
-      state.running = false;
-      clearInterval(timerId);
-      pushState();
-      updateDashboard();
-    }
-
-    function setTimer(s) {
-      state.time = s;
-      state.running = false;
-      clearInterval(timerId);
-      pushState();
-      updateDashboard();
-    }
-
-    function nextPlayer() {
-      state.activeIdx = (state.activeIdx + 1) % state.players.length;
-      state.time = 45;
-      state.running = false;
-      clearInterval(timerId);
-      // Quiet advance: no chime on sibling change
-      pushState();
-      updateDashboard();
-    }
-
-    function adjustCoins(n) {
-      state.players[state.activeIdx].coins += n;
-      playSound('coin');
-      pushState();
-      updateDashboard();
     }
 
     function loadSavedSetup() {
@@ -1008,7 +1043,7 @@
 
     function colorHex(name) {
       const c = availableColors.find(x => x.name === name);
-      return c ? c.hex : '#d4af37';
+      return c ? c.hex : '#e5b842';
     }
   </script>
 </body>
