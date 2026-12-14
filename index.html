@@ -243,17 +243,18 @@
       cursor: not-allowed;
     }
 
-    /* ==================== TV DASHBOARD VIEW (DISPLAY-ONLY) ==================== */
+    /* ==================== TV DASHBOARD VIEW (ACROSS-THE-ROOM LARGE PRINT) ==================== */
     body.mode-tv #tvView {
       display: block;
       height: 100dvh;
-      padding: 24px;
+      padding: 24px 30px;
       overflow: hidden;
     }
     .tv-grid {
       display: grid;
-      grid-template-columns: 1fr 420px;
-      gap: 28px;
+      /* Wider scoreboard column (1.15fr 1fr) gives names and coins massive horizontal room */
+      grid-template-columns: 1.15fr 1fr;
+      gap: 32px;
       height: calc(100dvh - 48px);
       align-items: stretch;
     }
@@ -265,7 +266,7 @@
       min-height: 0;
     }
     
-    /* THE JUMBOTRON TIMER CARD (Fills entire container) */
+    /* JUMBOTRON TIMER */
     .timer-card {
       flex: 1;
       display: flex;
@@ -273,7 +274,7 @@
       justify-content: center;
       background: radial-gradient(circle at center, #161e2e 0%, #0d121c 100%);
       border: 4px solid var(--accent);
-      border-radius: 28px;
+      border-radius: 30px;
       padding: 10px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 60px rgba(0,0,0,0.6);
@@ -284,13 +285,12 @@
     .timer-clock {
       font-family: 'Freshman', 'Barlow Condensed', sans-serif;
       color: #fff;
-      text-shadow: 0 0 45px var(--accent-glow);
+      text-shadow: 0 0 50px var(--accent-glow);
       line-height: 0.85;
       letter-spacing: 0.01em;
       white-space: nowrap;
       display: inline-block;
-      /* Dynamic JS takes over font-size to fill ~90% of the box */
-      font-size: min(28vw, 45vh);
+      font-size: min(24vw, 42vh);
     }
     .timer-clock.expired { color: var(--red); animation: pulse 1s infinite alternate; }
     @keyframes pulse { 0% { opacity: 1; } 100% { opacity: 0.5; } }
@@ -299,76 +299,100 @@
       .tv-grid { grid-template-columns: 1fr; height: auto; }
     }
 
+    /* GIANT ON THE CLOCK BANNER */
     .active-player-banner {
       background: var(--accent);
       color: #090d16;
-      border-radius: 20px;
-      padding: 18px 30px;
+      border-radius: 24px;
+      padding: 22px 36px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 10px 30px var(--accent-glow);
+      box-shadow: 0 14px 45px var(--accent-glow);
       flex: 0 0 auto;
     }
     .active-player-banner .label {
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 800;
       text-transform: uppercase;
-      font-size: 26px;
+      font-size: clamp(28px, 2.5vw, 42px);
       letter-spacing: 0.06em;
-      opacity: 0.9;
+      opacity: 0.95;
     }
     .active-player-banner .name { 
       font-family: 'Freshman', 'Barlow Condensed', sans-serif; 
-      font-size: clamp(34px, 4.2vw, 50px); 
+      font-size: clamp(64px, 6vw, 105px); 
       letter-spacing: 0.02em;
+      line-height: 1;
     }
 
+    /* GIANT SCOREBOARD PANEL */
     .standings-panel {
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 24px;
-      padding: 24px;
+      border-radius: 30px;
+      padding: 26px 30px;
       display: flex;
       flex-direction: column;
       min-height: 0;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      box-shadow: 0 14px 45px rgba(0,0,0,0.6);
+    }
+    .standings-panel h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      color: var(--cream);
+      text-transform: uppercase;
+      font-size: clamp(30px, 2.4vw, 42px);
+      font-weight: 800;
+      letter-spacing: 0.05em;
     }
     #tvStandings {
       flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
       overflow-y: auto;
       padding-right: 4px;
+      margin-top: 10px;
     }
     .standing-item {
-      background: rgba(255,255,255,0.03);
-      border-radius: 14px;
-      padding: 18px 20px;
+      flex: 1;
+      min-height: 85px;
+      max-height: 190px;
+      background: rgba(255,255,255,0.035);
+      border-radius: 20px;
+      padding: 0 28px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
-      border: 1px solid var(--card-border);
-      font-size: 24px;
-      font-family: 'Barlow Condensed', sans-serif;
+      border: 2px solid var(--card-border);
+      font-size: clamp(44px, 3.8vw, 76px);
+      font-family: 'Freshman', 'Barlow Condensed', sans-serif;
+      letter-spacing: 0.02em;
       text-transform: uppercase;
-      font-weight: 700;
+      transition: all 0.2s ease;
     }
     .standing-item.active { 
       border-color: var(--accent); 
+      border-width: 3px;
       background: var(--accent-soft); 
+      box-shadow: 0 0 35px var(--accent-glow);
     }
     .p-swatch {
       display: inline-block;
-      width: 16px;
-      height: 16px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      margin-right: 12px;
+      margin-right: 20px;
       vertical-align: middle;
+      flex: none;
+      box-shadow: 0 0 14px rgba(0,0,0,0.6);
     }
     .p-coins { 
       font-family: 'Freshman', 'Barlow Condensed', sans-serif; 
-      font-size: 28px; 
+      font-size: clamp(48px, 4.2vw, 84px); 
       color: var(--accent); 
+      letter-spacing: 0.03em;
     }
 
     /* ==================== PHONE REMOTE (FULL CONTROLS) ==================== */
@@ -558,15 +582,17 @@
         <div class="timer-card">
           <div id="tvClock" class="timer-clock">00:45</div>
         </div>
+        <!-- Giant On The Clock Banner -->
         <div class="active-player-banner">
           <span class="label">On The Clock</span>
           <span id="tvActivePlayer" class="name">—</span>
         </div>
       </div>
+      <!-- Giant Across-the-Room Scoreboard -->
       <div class="standings-panel">
-        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:20px;">
-          <h2 style="font-family:'Barlow Condensed'; color:var(--cream); text-transform:uppercase; font-size:24px; font-weight:700;">Live Scoreboard</h2>
-          <span id="tvCode" style="font-family:'Barlow Condensed'; font-size:19px; color:rgba(255,255,255,0.16); user-select:none; letter-spacing:0.1em; font-weight:700;"></span>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px;">
+          <h2>Live Scoreboard</h2>
+          <span id="tvCode" style="font-family:'Barlow Condensed'; font-size:20px; color:rgba(255,255,255,0.16); user-select:none; letter-spacing:0.1em; font-weight:700;"></span>
         </div>
         <div id="tvStandings"></div>
       </div>
@@ -698,11 +724,9 @@
       const card = document.querySelector('.timer-card');
       if (!clock || !card || card.clientWidth === 0 || card.clientHeight === 0) return;
 
-      // Target 90% of the box width and 82% of height
       const targetW = card.clientWidth * 0.90;
-      const targetH = card.clientHeight * 0.82;
+      const targetH = card.clientHeight * 0.84;
 
-      // Temporary base size to measure aspect ratio accurately
       clock.style.fontSize = '100px';
       const curW = clock.scrollWidth || clock.offsetWidth;
       const curH = clock.scrollHeight || clock.offsetHeight;
@@ -913,7 +937,6 @@
 
       activeTopic = 'holiday-draft/' + code;
 
-      // NO SOUND CALL HERE - Completely silent connection
       initMqtt(0, () => {
         wsClient.subscribe(activeTopic, () => {
           clearInterval(pingInterval);
@@ -968,7 +991,7 @@
       }
     }
 
-    // --- UI RENDERING ---
+    // --- UI RENDERING (LARGE PRINT FOR 15-FOOT VIEWING) ---
     function updateDashboard() {
       const active = state.players[state.activeIdx] || state.players[0];
       document.body.setAttribute('data-accent', active.color || 'gold');
@@ -1002,7 +1025,13 @@
         state.players.forEach((p, i) => {
           const item = document.createElement('div');
           item.className = 'standing-item ' + (i === state.activeIdx ? 'active' : '');
-          item.innerHTML = `<span><span class="p-swatch" style="background:${colorHex(p.color)}"></span>${escapeHtml(p.name)}</span><span class="p-coins">$${p.coins}</span>`;
+          item.innerHTML = `
+            <span style="display:flex; align-items:center;">
+              <span class="p-swatch" style="background:${colorHex(p.color)}"></span>
+              ${escapeHtml(p.name)}
+            </span>
+            <span class="p-coins">$${p.coins}</span>
+          `;
           st.appendChild(item);
         });
       }
