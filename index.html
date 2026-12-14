@@ -46,7 +46,13 @@
     body[data-accent="purple"] { --accent: #9b59b6; }
     body[data-accent="pink"]   { --accent: #f06292; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+      -webkit-tap-highlight-color: transparent; 
+      touch-action: manipulation;
+    }
 
     body {
       background: var(--turf);
@@ -562,7 +568,6 @@
       time: 45,
       running: false,
       activeIdx: 0,
-      started: false, // Tracks if draft has officially kicked off
       players: DEFAULT_PLAYERS.map(p => ({ ...p }))
     };
 
@@ -570,6 +575,9 @@
     let wsClient = null;
     let activeTopic = null;
     let tvLinked = false;
+    let hasLinkedChimePlayed = false;
+    let wakeLockSentinel = null;
+
     const clientId = 'draft_' + Math.random().toString(16).substring(2, 10);
     let roomCode = Math.floor(1000 + Math.random() * 9000).toString();
 
@@ -599,6 +607,26 @@
       'wss://broker.emqx.io:8084/mqtt',
       'wss://broker.hivemq.com:8884/mqtt'
     ];
+
+    // --- SCREEN WAKE LOCK: Keeps phone/TV from going to sleep or turning black ---
+    async function requestWakeLock() {
+      if ('wakeLock' in navigator) {
+        try {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+          });
+        } catch (e) {}
+      }
+    }
+
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState === 'visible' && !wakeLockSentinel) {
+        if (document.body.classList.contains('mode-command') || document.body.classList.contains('mode-tv')) {
+          await requestWakeLock();
+        }
+      }
+    });
 
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('tvCode').textContent = roomCode;
@@ -676,6 +704,7 @@
     }
 
     function openTVMode() {
+      requestWakeLock();
       activeTopic = 'holiday-draft/' + roomCode;
       document.getElementById('tvCode').textContent = roomCode;
 
@@ -688,6 +717,14 @@
 
     let pingInterval = null;
     function connectToTV() {
+      requestWakeLock();
+
+      // Plays Draft Chime ONCE and ONLY ONCE on the initial Link button press
+      if (!hasLinkedChimePlayed) {
+        hasLinkedChimePlayed = true;
+        playSound('draft_chime');
+      }
+
       const input = document.getElementById('remoteCodeInput');
       const code = input.value.replace(/\D/g, '').trim();
       input.value = code;
@@ -765,7 +802,7 @@
     function resetDefaults() {
       state.players = DEFAULT_PLAYERS.map(p => ({ ...p }));
       state.activeIdx = 0;
-      state.started = false;
+      hasLinkedChimePlayed = false;
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       renderSetupForm();
       updateDashboard();
@@ -801,12 +838,12 @@
       updateDashboard();
     }
     function saveSetup() {
+      requestWakeLock();
       state.players.forEach((p, i) => {
         if (!p.name || !p.name.trim()) p.name = `GM ${i + 1}`;
       });
       saveSetupLocally();
       pushState();
-      // Completely silent start: no chime on connect
       updateDashboard();
       setMode('command');
     }
@@ -880,7 +917,7 @@
     }
 
     function playAudioFallback(sources, idx) {
-      if (!sources || idx >= sources.length) return; // Stays silent if audio not found - no beeps!
+      if (!sources || idx >= sources.length) return;
       const audio = new Audio(sources[idx]);
       const promise = audio.play();
       if (promise !== undefined) {
@@ -897,12 +934,7 @@
     function startTimer() {
       if (state.running || state.time <= 0) return;
       state.running = true;
-
-      // Draft chime plays ONCE and ONLY ONCE on the very first start!
-      if (!state.started) {
-        state.started = true;
-        playSound('draft_chime');
-      }
+      requestWakeLock();
 
       pushState();
       updateDashboard();
@@ -914,7 +946,6 @@
           if (state.time === 0) {
             state.running = false;
             clearInterval(timerId);
-            // Halo Announcer: "Round Over" at 00:00
             playSound('round_over');
           }
           pushState();
@@ -943,7 +974,7 @@
       state.time = 45;
       state.running = false;
       clearInterval(timerId);
-      // Quiet advance: no chime on every sibling change
+      // Quiet advance: no chime on sibling change
       pushState();
       updateDashboard();
     }
