@@ -243,27 +243,29 @@
       cursor: not-allowed;
     }
 
-    /* ==================== TV DASHBOARD VIEW (DISPLAY-ONLY) ==================== */
+    /* ==================== TV DASHBOARD VIEW (100% DISPLAY-ONLY) ==================== */
     body.mode-tv #tvView {
       display: block;
       height: 100dvh;
-      padding: 28px;
+      padding: 24px;
       overflow: hidden;
     }
     .tv-grid {
       display: grid;
       grid-template-columns: 1fr 420px;
-      gap: 32px;
-      height: calc(100dvh - 56px);
+      gap: 28px;
+      height: calc(100dvh - 48px);
       align-items: stretch;
     }
     .tv-grid .left {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 24px;
+      gap: 20px;
       min-height: 0;
     }
+    
+    /* ENLARGED FULL-FIT JUMBOTRON TIMER CARD */
     .timer-card {
       flex: 1;
       display: flex;
@@ -272,28 +274,39 @@
       background: radial-gradient(circle at center, #161e2e 0%, #0d121c 100%);
       border: 3px solid var(--accent);
       border-radius: 28px;
-      padding: 30px;
+      padding: 10px 24px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 60px rgba(0,0,0,0.6);
       min-height: 0;
       user-select: none;
+      overflow: hidden;
     }
     .timer-clock {
       font-family: 'Freshman', 'Barlow Condensed', sans-serif;
-      font-size: clamp(110px, 16vw, 190px);
+      /* Dual-scaling fills out both width and height cleanly */
+      font-size: clamp(130px, min(24vw, 42vh), 360px);
       color: #fff;
-      text-shadow: 0 0 40px var(--accent-glow);
-      line-height: 1;
-      letter-spacing: 0.04em;
+      text-shadow: 0 0 50px var(--accent-glow);
+      line-height: 0.88;
+      letter-spacing: 0.02em;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .timer-clock.expired { color: var(--red); animation: pulse 1s infinite alternate; }
     @keyframes pulse { 0% { opacity: 1; } 100% { opacity: 0.5; } }
+
+    @media (max-width: 900px) {
+      .tv-grid { grid-template-columns: 1fr; height: auto; }
+      .timer-clock { font-size: clamp(80px, 22vw, 160px); }
+    }
 
     .active-player-banner {
       background: var(--accent);
       color: #090d16;
       border-radius: 20px;
-      padding: 22px 32px;
+      padding: 18px 30px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -310,7 +323,7 @@
     }
     .active-player-banner .name { 
       font-family: 'Freshman', 'Barlow Condensed', sans-serif; 
-      font-size: clamp(36px, 4.5vw, 54px); 
+      font-size: clamp(34px, 4.2vw, 50px); 
       letter-spacing: 0.02em;
     }
 
@@ -544,6 +557,7 @@
   <div id="tvView">
     <div class="tv-grid">
       <div class="left">
+        <!-- Giant Screen-Filling Clock -->
         <div class="timer-card">
           <div id="tvClock" class="timer-clock">00:45</div>
         </div>
@@ -639,7 +653,7 @@
       players: DEFAULT_PLAYERS.map(p => ({ ...p }))
     };
 
-    let isHost = false; // TV is TRUE (Master clock), Phone is FALSE (Remote)
+    let isHost = false; // TV is Host (Master), Phone is Remote
     let hostTimerId = null;
     let localTickerId = null;
     let wsClient = null;
@@ -781,7 +795,7 @@
       }
     }
 
-    // --- TV HOST (AUTHORITY & MASTER CLOCK) ---
+    // --- TV HOST AUTHORITY LOGIC ---
     function openTVMode() {
       isHost = true;
       requestWakeLock();
@@ -876,7 +890,6 @@
 
       activeTopic = 'holiday-draft/' + code;
 
-      // NO SOUND CALL HERE - Completely silent connection
       initMqtt(0, () => {
         wsClient.subscribe(activeTopic, () => {
           clearInterval(pingInterval);
