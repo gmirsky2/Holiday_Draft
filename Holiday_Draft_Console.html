@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Holiday Draft Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@500;700&display=swap" rel="stylesheet" />
+  <!-- PeerJS for effortless zero-config cross-device internet sync -->
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <style>
+    @font-face {
+      font-family: 'Freshman';
+      src: url('Freshman.ttf') format('truetype');
+    }
+    :root {
+      --turf: #0f0f0f;
+      --turf-light: #1a1a1a;
+      --gold: #d4af37;
+      --gold-glow: rgba(212, 175, 55, 0.4);
+      --red: #b33939;
+      --green: #218c53;
+      --cream: #f4f0ea;
+      --dark: #0f1411;
+      --accent: var(--gold);
+      --accent-glow: rgba(212, 175, 55, 0.4);
+      --accent-soft: rgba(212, 175, 55, 0.15);
+    }
+
+    body[data-accent] {
+      --accent-glow: color-mix(in srgb, var(--accent) 40%, transparent);
+      --accent-soft: color-mix(in srgb, var(--accent) 15%, transparent);
+    }
+    body[data-accent="gold"]   { --accent: #d4af37; }
+    body[data-accent="red"]    { --accent: #d64545; }
+    body[data-accent="blue"]   { --accent: #4d9fec; }
+    body[data-accent="green"]  { --accent: #45b36b; }
+    body[data-accent="orange"] { --accent: #f2a03d; }
+    body[data-accent="purple"] { --accent: #9b59b6; }
+    body[data-accent="pink"]   { --accent: #f06292; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: var(--turf);
+      color: var(--cream);
+      font-family: 'Barlow', sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* VIEW CONTAINERS */
+    #setupView, #tvView, #commandView { display: none; }
+
+    body.mode-setup #setupView {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      grid-template-rows: auto auto 1fr;
+      gap: 16px;
+      height: 100dvh;
+      width: 100%;
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    body.mode-tv #tvView {
+      display: block;
+      min-height: 100dvh;
+      padding: 24px;
+    }
+
+    body.mode-command #commandView {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      width: 100%;
+      padding: 16px;
+    }
+
+    /* SETUP SCREEN STYLES */
+    .setup-card {
+      background: var(--turf-light);
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px 20px;
+      transition: all 0.3s ease;
+    }
+    .setup-card.draft-card {
+      grid-column: 1;
+      grid-row: 1 / -1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    #syncCard {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .split-actions {
+      grid-column: 2;
+      grid-row: 2;
+      align-self: start;
+      display: flex;
+      gap: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--accent);
+    }
+
+    .setup-card.locked-warning {
+      background: linear-gradient(135deg, rgba(255,0,0,0.15), rgba(255,0,0,0.05));
+      border-color: #ff4444;
+      box-shadow: 0 0 20px rgba(255,0,0,0.3), 0 0 40px rgba(255,0,0,0.2);
+      animation: pulseWarning 0.8s ease 2;
+    }
+    @keyframes pulseWarning {
+      0% { transform: scale(1); box-shadow: 0 0 15px rgba(255,0,0,0.3); }
+      50% { transform: scale(1.02); box-shadow: 0 0 30px rgba(255,0,0,0.5); }
+      100% { transform: scale(1); box-shadow: 0 0 15px rgba(255,0,0,0.3); }
+    }
+
+    .setup-card h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 20px;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .setup-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      flex: none;
+    }
+    .reset-btn {
+      background: none;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--cream);
+      opacity: 0.7;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .reset-btn:hover { opacity: 1; border-color: var(--accent); color: var(--accent); }
+
+    #playerSetupList {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
+      align-content: start;
+      padding-right: 2px;
+    }
+
+    @media (max-width: 768px) {
+      body.mode-setup #setupView {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr auto;
+        padding: 12px;
+        gap: 10px;
+      }
+      #syncCard {
+        grid-column: 1;
+        grid-row: 1;
+      }
+      .setup-card.draft-card {
+        grid-column: 1;
+        grid-row: 2;
+      }
+      .split-actions {
+        grid-column: 1;
+        grid-row: 3;
+      }
+      #playerSetupList {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .player-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: rgba(0,0,0,0.35);
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+    .player-row input[type="text"] {
+      width: 100%;
+      background: #111;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--cream);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-family: 'Barlow', sans-serif;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+    .color-select {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .color-dot.selected {
+      border-color: #fff;
+      transform: scale(1.15);
+      box-shadow: 0 0 8px rgba(255,255,255,0.6);
+    }
+
+    .add-player-btn {
+      flex: none;
+      background: #25382e;
+      color: var(--cream);
+      border: 1px dashed var(--accent);
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 16px;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    #btnLockIn:disabled {
+      pointer-events: none;
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* TV DASHBOARD STYLES */
+    .tv-grid {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 30px;
+      min-height: calc(100dvh - 48px);
+      align-items: stretch;
+    }
+    .tv-grid .left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    @media (max-width: 900px) {
+      .tv-grid { grid-template-columns: 1fr; }
+    }
+    .timer-card {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #050505, #111111);
+      border: 4px solid var(--accent);
+      border-radius: 20px;
+      padding: 40px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.7), inset 0 0 50px rgba(0,0,0,0.9);
+    }
+    .timer-clock {
+      font-family: 'Freshman', serif;
+      font-size: clamp(96px, 15vw, 180px);
+      color: #fff;
+      text-shadow: 0 0 30px var(--accent);
+      line-height: 1;
+    }
+    .timer-clock.expired { color: var(--red); animation: pulse 1s infinite alternate; }
+    @keyframes pulse { 0% { opacity: 1; } 100% { opacity: 0.6; } }
+
+    .active-player-banner {
+      background: var(--accent);
+      color: #121212;
+      border-radius: 16px;
+      padding: 22px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .active-player-banner .name { font-family: 'Freshman', serif; font-size: clamp(32px, 4vw, 52px); }
+
+    .standings-panel {
+      background: var(--turf-light);
+      border: 2px solid var(--accent-glow);
+      border-radius: 20px;
+      padding: 25px;
+    }
+    .standing-item {
+      background: rgba(0,0,0,0.3);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      border: 1px solid rgba(255,255,255,0.05);
+      font-size: 24px;
+      font-family: 'Barlow Condensed', sans-serif;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .standing-item.active { border-color: var(--accent); background: var(--accent-soft); }
+    .p-swatch {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex: none;
+      margin-right: 10px;
+      vertical-align: middle;
+      box-shadow: 0 0 8px rgba(0,0,0,0.4);
+    }
+    .p-coins { font-family: 'Freshman', serif; font-size: 28px; color: var(--accent); }
+
+    .coin-icon {
+      display: inline-block;
+      vertical-align: middle;
+      width: 1em;
+      height: 1em;
+      margin-right: 4px;
+      fill: currentColor;
+    }
+
+    /* COMMAND REMOTE STYLES */
+    .cmd-section {
+      background: var(--turf-light);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .cmd-section h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 16px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .btn-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .btn-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+    button.action {
+      background: #25382e;
+      color: var(--cream);
+      border: 1px solid var(--accent-glow);
+      padding: 16px 10px;
+      border-radius: 10px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    button.action:active { transform: scale(0.96); }
+    button.primary { background: var(--accent); color: #000; border: none; }
+    button.success { background: var(--green); border: none; }
+    button.danger { background: var(--red); border: none; }
+
+    .big-advance-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #000;
+      padding: 20px;
+      border-radius: 12px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 24px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      border: none;
+      cursor: pointer;
+    }
+    .cmd-clock {
+      font-family: 'Freshman', serif;
+      font-size: 26px;
+      background: rgba(0,0,0,0.2);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body class="mode-setup" data-accent="gold">
+
+  <!-- SETUP VIEW -->
+  <div id="setupView">
+    <!-- Left: Draft Setup -->
+    <div class="setup-card draft-card">
+      <div class="setup-card-header">
+        <h2>Draft Setup: Names &amp; Team Colors</h2>
+        <button class="reset-btn" onclick="resetDefaults()">Reset Defaults</button>
+      </div>
+      <div id="playerSetupList"></div>
+      <button class="add-player-btn" onclick="addPlayer()">+ Add Player</button>
+    </div>
+
+    <!-- Top Right: Sync TV -->
+    <div class="setup-card" id="syncCard">
+      <div class="setup-card-header">
+        <h2>Sync TV</h2>
+        <span id="syncStatus" style="font-family:'Barlow Condensed'; font-size:14px; color:var(--green); text-transform:uppercase; opacity:0;">✓ Phone Linked</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <input type="text" id="remoteCodeInput" inputmode="numeric" maxlength="4" placeholder="Code" style="background:#111; border:1px solid var(--accent); color:var(--cream); padding:10px 12px; border-radius:6px; font-size:18px; width:100px; text-align:center; letter-spacing:0.12em; flex:1;" />
+        <button id="btnLink" onclick="connectToTV()" style="background:var(--accent); color:#000; border:none; padding:11px 18px; font-weight:800; border-radius:6px; cursor:pointer; font-family:'Barlow Condensed'; font-size:18px; flex:1; text-transform:uppercase;">Link</button>
+      </div>
+      <div style="margin-top:10px; font-size:13px; color:var(--cream); opacity:0.7;">Enter the 4-digit code from your TV, then press Link.</div>
+    </div>
+
+    <!-- Right Below Sync: Buttons -->
+    <div class="split-actions">
+      <button onclick="openTVMode()" style="flex:1; background:#1a1a1a; border:none; color:var(--accent); padding:16px 10px; font-family:'Barlow Condensed'; font-weight:800; font-size:clamp(16px, 1.5vw, 20px); cursor:pointer; text-transform:uppercase;">TV Dashboard</button>
+      <div style="flex:1.6; display:flex;" onclick="onLockInWrapClick()">
+        <button id="btnLockIn" onclick="saveSetup()" disabled style="flex:1; width:100%; background:var(--accent); border:none; border-left:2px solid var(--accent); color:#000; padding:16px 10px; font-family:'Barlow Condensed'; font-weight:800; font-size:clamp(17px, 1.7vw, 22px); cursor:pointer; text-transform:uppercase;">Lock In &amp; Start ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TV VIEW -->
+  <div id="tvView">
+    <div class="tv-grid">
+      <div class="left">
+        <div class="timer-card">
+          <div id="tvClock" class="timer-clock">00:45</div>
+        </div>
+        <div class="active-player-banner">
+          <span style="font-family:'Barlow Condensed'; font-weight:800; text-transform:uppercase; font-size:24px;">On The Clock:</span>
+          <span id="tvActivePlayer" class="name">—</span>
+        </div>
+      </div>
+      <div class="standings-panel">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:20px;">
+          <h2 style="font-family:'Barlow Condensed'; color:var(--accent); text-transform:uppercase; font-size:22px;">Live Scoreboard</h2>
+          <span id="tvCode" style="font-family:'Barlow Condensed'; font-size:18px; color:rgba(255,255,255,0.15); user-select:none; letter-spacing:0.08em;"></span>
+        </div>
+        <div id="tvStandings"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMAND VIEW -->
+  <div id="commandView">
+    <div class="active-player-banner" style="margin-bottom:12px; padding:14px 18px;">
+      <span id="cmdActivePlayer" class="name" style="font-size:28px;">Loading...</span>
+      <span id="cmdClock" class="cmd-clock">00:45</span>
+    </div>
+    <button class="big-advance-btn" onclick="nextPlayer()">Next Sibling ➔</button>
+
+    <div class="cmd-section">
+      <h2>Draft Timer</h2>
+      <div class="btn-grid" style="margin-bottom:10px;">
+        <button class="action success" onclick="startTimer()">▶ Start</button>
+        <button class="action danger" onclick="pauseTimer()">⏸ Pause</button>
+      </div>
+      <div class="btn-grid cols-3">
+        <button class="action" onclick="setTimer(45)">45s</button>
+        <button class="action" onclick="setTimer(20)">20s</button>
+        <button class="action" onclick="setTimer(60)">60s</button>
+      </div>
+    </div>
+
+    <div class="cmd-section">
+      <h2>Coins ($)</h2>
+      <div class="btn-grid">
+        <button class="action primary" onclick="adjustCoins(1)">+1 Coin</button>
+        <button class="action danger" onclick="adjustCoins(-1)">-1 Coin</button>
+      </div>
+    </div>
+
+    <div class="cmd-section">
+      <h2>Sounds</h2>
+      <div class="btn-grid cols-3">
+        <button class="action" onclick="playSound('whistle')">📢 Whistle</button>
+        <button class="action" onclick="playSound('buzzer')">🚨 Buzzer</button>
+        <button class="action" onclick="playSound('bell')">🔔 Bell</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const availableColors = [
+      { name: 'gold', hex: '#d4af37' },
+      { name: 'red', hex: '#d64545' },
+      { name: 'blue', hex: '#4d9fec' },
+      { name: 'green', hex: '#45b36b' },
+      { name: 'orange', hex: '#f2a03d' },
+      { name: 'purple', hex: '#9b59b6' },
+      { name: 'pink', hex: '#f06292' }
+    ];
+
+    const DEFAULT_PLAYERS = [
+      { name: "Adaline", color: "gold", coins: 5 },
+      { name: "Evelyn", color: "red", coins: 5 },
+      { name: "Isaac", color: "blue", coins: 5 },
+      { name: "Isaiah", color: "green", coins: 5 }
+    ];
+
+    let state = {
+      time: 45,
+      running: false,
+      activeIdx: 0,
+      players: DEFAULT_PLAYERS.map(p => ({ ...p }))
+    };
+
+    let timerId = null;
+    let hostPeer = null;
+    let clientPeer = null;
+    let conn = null;
+    let tvLinked = false;
+    let audioCtx = null;
+    let roomCode = Math.floor(1000 + Math.random() * 9000).toString();
+
+    const STORAGE_KEY = 'holidayDraftSetup_v2';
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('tvCode').textContent = roomCode;
+      loadSavedSetup();
+      renderSetupForm();
+      updateDashboard();
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function openTVMode() {
+      getAudioCtx();
+      initHostPeer();
+      setMode('tv');
+    }
+
+    function initHostPeer() {
+      if (typeof Peer === 'undefined') return;
+      if (hostPeer && !hostPeer.destroyed) return;
+      document.getElementById('tvCode').textContent = roomCode;
+
+      hostPeer = new Peer('holiday-draft-' + roomCode);
+      hostPeer.on('error', (err) => {
+        if (err.type === 'unavailable-id') {
+          roomCode = Math.floor(1000 + Math.random() * 9000).toString();
+          hostPeer.destroy();
+          hostPeer = null;
+          initHostPeer();
+        }
+      });
+
+      hostPeer.on('connection', (connection) => {
+        if (conn && conn.open) conn.close();
+        conn = connection;
+        setupHostConnection();
+      });
+    }
+
+    function setupHostConnection() {
+      conn.on('data', (payload) => {
+        if (payload && payload.type === 'state') {
+          state = payload.state;
+          updateDashboard();
+        } else if (payload && payload.type === 'sound') {
+          playSound(payload.sound, false);
+        } else if (payload && Array.isArray(payload.players)) {
+          state = payload;
+          updateDashboard();
+        }
+      });
+    }
+
+    function renderSetupForm() {
+      const list = document.getElementById('playerSetupList');
+      list.innerHTML = '';
+      state.players.forEach((p, idx) => {
+        const row = document.createElement('div');
+        row.className = 'player-row';
+
+        let colorDots = '';
+        availableColors.forEach(c => {
+          const sel = p.color === c.name ? 'selected' : '';
+          colorDots += `<div class="color-dot ${sel}" style="background:${c.hex}" onclick="setPlayerColor(${idx}, '${c.name}')"></div>`;
+        });
+
+        row.innerHTML = `
+          <div style="flex:1; min-width:0;">
+            <input type="text" value="${escapeHtml(p.name)}" oninput="setPlayerName(${idx}, this.value)" placeholder="GM Name" />
+            <div class="color-select">${colorDots}</div>
+          </div>
+          <button onclick="removePlayer(${idx})" style="background:none; border:none; color:#b33939; font-size:18px; cursor:pointer; padding:0 6px; flex:none;">✕</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function resetDefaults() {
+      state.players = DEFAULT_PLAYERS.map(p => ({ ...p }));
+      state.activeIdx = 0;
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      renderSetupForm();
+      updateDashboard();
+    }
+
+    let setupSaveTimer = null;
+    function setPlayerName(idx, val) {
+      state.players[idx].name = val;
+      clearTimeout(setupSaveTimer);
+      setupSaveTimer = setTimeout(() => { saveSetupLocally(); }, 400);
+      updateDashboard();
+    }
+    function setPlayerColor(idx, colorName) {
+      state.players[idx].color = colorName;
+      saveSetupLocally();
+      renderSetupForm();
+      updateDashboard();
+    }
+    function addPlayer() {
+      const used = new Set(state.players.map(p => p.color));
+      const pick = availableColors.find(c => !used.has(c.name)) || availableColors[state.players.length % availableColors.length];
+      state.players.push({ name: `GM ${state.players.length + 1}`, color: pick.name, coins: 5 });
+      saveSetupLocally();
+      renderSetupForm();
+      updateDashboard();
+    }
+    function removePlayer(idx) {
+      if (state.players.length <= 1) return;
+      state.players.splice(idx, 1);
+      if (state.activeIdx >= state.players.length) state.activeIdx = 0;
+      saveSetupLocally();
+      renderSetupForm();
+      updateDashboard();
+    }
+    function saveSetup() {
+      getAudioCtx();
+      state.players.forEach((p, i) => {
+        if (!p.name || !p.name.trim()) p.name = `GM ${i + 1}`;
+      });
+      saveSetupLocally();
+      pushState();
+      updateDashboard();
+      setMode('command');
+    }
+
+    function setSyncStatus(text, color) {
+      const el = document.getElementById('syncStatus');
+      el.textContent = text;
+      el.style.color = color || '#45b36b';
+      el.style.opacity = '1';
+    }
+
+    function onLockInWrapClick() {
+      if (document.getElementById('btnLockIn').disabled) {
+        const card = document.getElementById('syncCard');
+        card.classList.remove('locked-warning');
+        void card.offsetWidth;
+        card.classList.add('locked-warning');
+        setSyncStatus('Enter the 4-digit TV code and tap Link first', '#ff6666');
+      }
+    }
+
+    function connectToTV() {
+      if (typeof Peer === 'undefined') {
+        setSyncStatus('PeerJS failed to load — check internet', '#ff6666');
+        return;
+      }
+      const input = document.getElementById('remoteCodeInput');
+      const code = input.value.replace(/\D/g, '').trim();
+      input.value = code;
+      if (code.length !== 4) {
+        setSyncStatus('Enter the 4-digit code shown on the TV', '#ff6666');
+        onLockInWrapClick();
+        return;
+      }
+
+      const btnLink = document.getElementById('btnLink');
+      btnLink.textContent = 'Linking...';
+      btnLink.disabled = true;
+      setSyncStatus('Connecting to TV...', '#d4af37');
+
+      if (conn && conn.open) conn.close();
+      if (clientPeer && !clientPeer.destroyed) clientPeer.destroy();
+
+      clientPeer = new Peer();
+
+      clientPeer.on('open', () => {
+        conn = clientPeer.connect('holiday-draft-' + code, { reliable: true });
+        setupClientConnection(code);
+      });
+
+      clientPeer.on('error', (err) => {
+        btnLink.textContent = 'Link';
+        btnLink.disabled = false;
+        tvLinked = false;
+        document.getElementById('btnLockIn').disabled = true;
+        if (err.type === 'peer-unavailable') {
+          setSyncStatus(`No TV found for code ${code}`, '#ff6666');
+        } else {
+          setSyncStatus('Connection error — try again', '#ff6666');
+        }
+      });
+    }
+
+    function setupClientConnection(code) {
+      const btnLink = document.getElementById('btnLink');
+
+      const timeout = setTimeout(() => {
+        if (!tvLinked) {
+          btnLink.textContent = 'Link';
+          btnLink.disabled = false;
+          setSyncStatus(`Could not reach TV ${code} — check code`, '#ff6666');
+        }
+      }, 8000);
+
+      conn.on('open', () => {
+        clearTimeout(timeout);
+        tvLinked = true;
+        btnLink.textContent = 'Linked';
+        btnLink.disabled = false;
+        document.getElementById('btnLockIn').disabled = false;
+        document.getElementById('syncCard').classList.remove('locked-warning');
+        setSyncStatus('✓ Phone Linked', '#45b36b');
+        pushState();
+      });
+
+      conn.on('data', (payload) => {
+        if (payload && payload.type === 'state') {
+          state = payload.state;
+          updateDashboard();
+        } else if (payload && Array.isArray(payload.players)) {
+          state = payload;
+          updateDashboard();
+        }
+      });
+
+      conn.on('close', () => {
+        clearTimeout(timeout);
+        tvLinked = false;
+        btnLink.textContent = 'Link';
+        btnLink.disabled = false;
+        setSyncStatus('TV disconnected — tap Link to reconnect', '#ff6666');
+      });
+    }
+
+    function updateDashboard() {
+      const active = state.players[state.activeIdx] || state.players[0];
+      if (!document.body.classList.contains('mode-setup')) {
+        document.body.setAttribute('data-accent', active.color || 'gold');
+      }
+
+      const mins = Math.floor(state.time / 60).toString().padStart(2, '0');
+      const secs = (state.time % 60).toString().padStart(2, '0');
+      const clockStr = `${mins}:${secs}`;
+
+      const tvClock = document.getElementById('tvClock');
+      tvClock.textContent = clockStr;
+      tvClock.className = 'timer-clock ' + (state.time === 0 ? 'expired' : '');
+      document.getElementById('cmdClock').textContent = clockStr;
+
+      document.getElementById('tvActivePlayer').textContent = active.name;
+      const coinSvg = `<svg class="coin-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="17" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="16" fill="currentColor">$</text></svg>`;
+      document.getElementById('cmdActivePlayer').innerHTML = `${escapeHtml(active.name)} (${coinSvg}${active.coins})`;
+
+      const st = document.getElementById('tvStandings');
+      st.innerHTML = '';
+      state.players.forEach((p, i) => {
+        const item = document.createElement('div');
+        item.className = 'standing-item ' + (i === state.activeIdx ? 'active' : '');
+        item.innerHTML = `<span><span class="p-swatch" style="background:${colorHex(p.color)}"></span>${escapeHtml(p.name)}</span><span class="p-coins">${coinSvg}${p.coins}</span>`;
+        st.appendChild(item);
+      });
+    }
+
+    function setMode(mode) {
+      document.body.classList.remove('mode-setup', 'mode-tv', 'mode-command');
+      document.body.classList.add('mode-' + mode);
+      if (mode === 'setup') {
+        document.body.setAttribute('data-accent', 'gold');
+      } else {
+        updateDashboard();
+      }
+    }
+
+    function playSound(type, broadcast = true) {
+      const ctx = getAudioCtx();
+      if (ctx) {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        if (type === 'whistle') {
+          osc.frequency.setValueAtTime(2400, now);
+          osc.frequency.exponentialRampToValueAtTime(2800, now + 0.1);
+          gain.gain.setValueAtTime(0.2, now);
+        } else if (type === 'buzzer') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(100, now);
+          gain.gain.setValueAtTime(0.3, now);
+        } else if (type === 'bell') {
+          osc.frequency.setValueAtTime(1000, now);
+          gain.gain.setValueAtTime(0.2, now);
+        }
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(now + 0.4);
+      }
+
+      if (broadcast && conn && conn.open) {
+        conn.send({ type: 'sound', sound: type });
+      }
+    }
+
+    function pushState() {
+      if (conn && conn.open) {
+        conn.send({ type: 'state', state });
+      }
+    }
+
+    function startTimer() {
+      if (state.running || state.time <= 0) return;
+      state.running = true;
+      playSound('whistle');
+      pushState();
+      updateDashboard();
+
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        if (state.time > 0) {
+          state.time--;
+          if (state.time === 0) {
+            state.running = false;
+            clearInterval(timerId);
+            playSound('buzzer');
+          }
+          pushState();
+          updateDashboard();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      state.running = false;
+      clearInterval(timerId);
+      pushState();
+      updateDashboard();
+    }
+
+    function setTimer(s) {
+      state.time = s;
+      state.running = false;
+      clearInterval(timerId);
+      pushState();
+      updateDashboard();
+    }
+
+    function nextPlayer() {
+      state.activeIdx = (state.activeIdx + 1) % state.players.length;
+      state.time = 45;
+      state.running = false;
+      clearInterval(timerId);
+      playSound('bell');
+      pushState();
+      updateDashboard();
+    }
+
+    function adjustCoins(n) {
+      state.players[state.activeIdx].coins += n;
+      pushState();
+      updateDashboard();
+    }
+
+    function loadSavedSetup() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved && Array.isArray(saved.players) && saved.players.length) {
+          state.players = saved.players.map((p, i) => ({
+            name: (p.name && p.name.trim()) ? p.name : `GM ${i + 1}`,
+            color: availableColors.some(c => c.name === p.color) ? p.color : 'gold',
+            coins: 5
+          }));
+        }
+      } catch (e) { /* corrupt save: keep defaults */ }
+    }
+
+    function saveSetupLocally() {
+      try {
+        const toSave = state.players.map(p => ({ name: p.name, color: p.color }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ players: toSave }));
+      } catch (e) {}
+    }
+
+    function colorHex(name) {
+      const c = availableColors.find(x => x.name === name);
+      return c ? c.hex : '#d4af37';
+    }
+  </script>
+</body>
+</html>
