@@ -243,7 +243,7 @@
       cursor: not-allowed;
     }
 
-    /* ==================== TV DASHBOARD VIEW (100% DISPLAY-ONLY) ==================== */
+    /* ==================== TV DASHBOARD VIEW (DISPLAY-ONLY) ==================== */
     body.mode-tv #tvView {
       display: block;
       height: 100dvh;
@@ -265,16 +265,16 @@
       min-height: 0;
     }
     
-    /* ENLARGED FULL-FIT JUMBOTRON TIMER CARD */
+    /* THE JUMBOTRON TIMER CARD (Fills entire container) */
     .timer-card {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
       background: radial-gradient(circle at center, #161e2e 0%, #0d121c 100%);
-      border: 3px solid var(--accent);
+      border: 4px solid var(--accent);
       border-radius: 28px;
-      padding: 10px 24px;
+      padding: 10px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 60px rgba(0,0,0,0.6);
       min-height: 0;
@@ -283,23 +283,20 @@
     }
     .timer-clock {
       font-family: 'Freshman', 'Barlow Condensed', sans-serif;
-      /* Dual-scaling fills out both width and height cleanly */
-      font-size: clamp(130px, min(24vw, 42vh), 360px);
       color: #fff;
-      text-shadow: 0 0 50px var(--accent-glow);
-      line-height: 0.88;
-      letter-spacing: 0.02em;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      text-shadow: 0 0 45px var(--accent-glow);
+      line-height: 0.85;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      display: inline-block;
+      /* Dynamic JS takes over font-size to fill ~90% of the box */
+      font-size: min(28vw, 45vh);
     }
     .timer-clock.expired { color: var(--red); animation: pulse 1s infinite alternate; }
     @keyframes pulse { 0% { opacity: 1; } 100% { opacity: 0.5; } }
 
     @media (max-width: 900px) {
       .tv-grid { grid-template-columns: 1fr; height: auto; }
-      .timer-clock { font-size: clamp(80px, 22vw, 160px); }
     }
 
     .active-player-banner {
@@ -695,6 +692,31 @@
       }
     }
 
+    // --- DYNAMIC JUMBOTRON AUTO-FIT (Makes timer fill ~90% of the box) ---
+    function fitTimerText() {
+      const clock = document.getElementById('tvClock');
+      const card = document.querySelector('.timer-card');
+      if (!clock || !card || card.clientWidth === 0 || card.clientHeight === 0) return;
+
+      // Target 90% of the box width and 82% of height
+      const targetW = card.clientWidth * 0.90;
+      const targetH = card.clientHeight * 0.82;
+
+      // Temporary base size to measure aspect ratio accurately
+      clock.style.fontSize = '100px';
+      const curW = clock.scrollWidth || clock.offsetWidth;
+      const curH = clock.scrollHeight || clock.offsetHeight;
+
+      if (curW > 0 && curH > 0) {
+        const scaleW = targetW / curW;
+        const scaleH = targetH / curH;
+        const finalSize = Math.floor(100 * Math.min(scaleW, scaleH));
+        clock.style.fontSize = Math.max(120, finalSize) + 'px';
+      }
+    }
+
+    window.addEventListener('resize', fitTimerText);
+
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('tvCode').textContent = roomCode;
       loadSavedSetup();
@@ -807,6 +829,7 @@
       });
 
       setMode('tv');
+      setTimeout(fitTimerText, 50);
     }
 
     function handleHostCommand(action, payload) {
@@ -890,6 +913,7 @@
 
       activeTopic = 'holiday-draft/' + code;
 
+      // NO SOUND CALL HERE - Completely silent connection
       initMqtt(0, () => {
         wsClient.subscribe(activeTopic, () => {
           clearInterval(pingInterval);
@@ -988,6 +1012,9 @@
       document.body.classList.remove('mode-setup', 'mode-tv', 'mode-command');
       document.body.classList.add('mode-' + mode);
       updateDashboard();
+      if (mode === 'tv') {
+        setTimeout(fitTimerText, 50);
+      }
     }
 
     // --- SETUP LOGIC ---
