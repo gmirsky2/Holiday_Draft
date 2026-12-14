@@ -36,6 +36,10 @@
       --accent-soft: rgba(229, 184, 66, 0.12);
     }
 
+    /* Native browser scaling for Setup & Phone; fluid scaling across 720p/1080p/4K for TV */
+    html { font-size: 100%; }
+    html.is-tv { font-size: clamp(12px, min(0.85vw, 1.5vh), 34px); }
+
     body[data-accent="gold"]   { --accent: #e5b842; }
     body[data-accent="red"]    { --accent: #f43f5e; }
     body[data-accent="blue"]   { --accent: #38bdf8; }
@@ -63,24 +67,24 @@
     /* VIEW CONTAINERS */
     #setupView, #tvView, #commandView { display: none; }
 
-    /* ==================== SETUP SCREEN ==================== */
+    /* ==================== SETUP SCREEN (REM) ==================== */
     body.mode-setup #setupView {
       display: grid;
       grid-template-columns: 1.55fr 1fr;
       grid-template-rows: auto auto 1fr;
-      gap: 16px;
+      gap: 1rem;
       height: 100dvh;
       width: 100%;
-      padding: 20px;
+      padding: 1.25rem;
       overflow: hidden;
     }
 
     .setup-card {
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 18px;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      border-radius: 1.125rem;
+      padding: 1.25rem;
+      box-shadow: 0 0.625rem 1.875rem rgba(0,0,0,0.4);
     }
     .setup-card.draft-card {
       grid-column: 1;
@@ -98,13 +102,13 @@
       grid-row: 2;
       align-self: start;
       display: flex;
-      gap: 8px;
-      margin-top: 4px;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
     }
 
     .setup-card h2 {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 22px;
+      font-size: 1.375rem;
       font-weight: 700;
       color: var(--cream);
       letter-spacing: 0.04em;
@@ -115,18 +119,18 @@
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid var(--card-border);
-      padding-bottom: 12px;
-      margin-bottom: 14px;
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.875rem;
       flex: none;
     }
     .reset-btn {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--card-border);
       color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 8px;
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.5rem;
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 14px;
+      font-size: 0.875rem;
       font-weight: 600;
       text-transform: uppercase;
       cursor: pointer;
@@ -135,12 +139,12 @@
     #playerSetupList {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 0.75rem;
       overflow-y: auto;
       flex: 1;
       min-height: 0;
       align-content: start;
-      padding-right: 4px;
+      padding-right: 0.25rem;
     }
 
     @media (max-width: 768px) {
@@ -148,8 +152,8 @@
         display: flex;
         flex-direction: column;
         height: 100dvh;
-        padding: 14px;
-        gap: 12px;
+        padding: 0.875rem;
+        gap: 0.75rem;
       }
       #syncCard { order: 1; flex: none; }
       .setup-card.draft-card { order: 2; flex: 1; min-height: 0; }
@@ -159,33 +163,33 @@
 
     .player-row {
       display: flex;
-      gap: 10px;
+      gap: 0.625rem;
       align-items: center;
       background: rgba(255,255,255,0.03);
       border: 1px solid var(--card-border);
-      padding: 12px;
-      border-radius: 12px;
+      padding: 0.75rem;
+      border-radius: 0.75rem;
     }
     .player-row input[type="text"] {
       width: 100%;
       background: #0d121c;
       border: 1px solid rgba(255,255,255,0.12);
       color: var(--cream);
-      padding: 9px 12px;
-      border-radius: 8px;
+      padding: 0.5625rem 0.75rem;
+      border-radius: 0.5rem;
       font-family: 'Barlow', sans-serif;
-      font-size: 15px;
+      font-size: 0.9375rem;
       font-weight: 600;
-      margin-bottom: 8px;
+      margin-bottom: 0.5rem;
     }
     .color-select {
       display: flex;
-      gap: 7px;
+      gap: 0.4375rem;
       flex-wrap: wrap;
     }
     .color-dot {
-      width: 26px;
-      height: 26px;
+      width: 1.625rem;
+      height: 1.625rem;
       border-radius: 50%;
       border: 2px solid transparent;
       cursor: pointer;
@@ -193,7 +197,7 @@
     .color-dot.selected {
       border-color: #fff;
       transform: scale(1.15);
-      box-shadow: 0 0 10px rgba(255,255,255,0.5);
+      box-shadow: 0 0 0.625rem rgba(255,255,255,0.5);
     }
 
     .add-player-btn {
@@ -202,14 +206,14 @@
       color: var(--cream);
       border: 1px dashed rgba(255,255,255,0.2);
       width: 100%;
-      padding: 12px;
-      border-radius: 10px;
+      padding: 0.75rem;
+      border-radius: 0.625rem;
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 700;
-      font-size: 16px;
+      font-size: 1rem;
       text-transform: uppercase;
       cursor: pointer;
-      margin-top: 10px;
+      margin-top: 0.625rem;
     }
 
     .btn-tv-mode {
@@ -217,11 +221,11 @@
       background: #182030;
       border: 1px solid var(--card-border);
       color: var(--cream);
-      padding: 18px 12px;
-      border-radius: 14px;
+      padding: 1.125rem 0.75rem;
+      border-radius: 0.875rem;
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 700;
-      font-size: 18px;
+      font-size: 1.125rem;
       text-transform: uppercase;
       cursor: pointer;
     }
@@ -230,11 +234,11 @@
       background: var(--gold);
       border: none;
       color: #0b0f17;
-      padding: 18px 12px;
-      border-radius: 14px;
+      padding: 1.125rem 0.75rem;
+      border-radius: 0.875rem;
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 800;
-      font-size: 20px;
+      font-size: 1.25rem;
       text-transform: uppercase;
       cursor: pointer;
     }
@@ -243,26 +247,25 @@
       cursor: not-allowed;
     }
 
-    /* ==================== TV DASHBOARD VIEW (ACROSS-THE-ROOM LARGE PRINT) ==================== */
+    /* ==================== TV DASHBOARD VIEW (FLUID REM & EM) ==================== */
     body.mode-tv #tvView {
       display: block;
       height: 100dvh;
-      padding: 24px 30px;
+      padding: 1.5rem;
       overflow: hidden;
     }
     .tv-grid {
       display: grid;
-      /* Wider scoreboard column (1.15fr 1fr) gives names and coins massive horizontal room */
       grid-template-columns: 1.15fr 1fr;
-      gap: 32px;
-      height: calc(100dvh - 48px);
+      gap: 2rem;
+      height: 100%;
       align-items: stretch;
     }
     .tv-grid .left {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 20px;
+      gap: 1.25rem;
       min-height: 0;
     }
     
@@ -273,11 +276,11 @@
       align-items: center;
       justify-content: center;
       background: radial-gradient(circle at center, #161e2e 0%, #0d121c 100%);
-      border: 4px solid var(--accent);
-      border-radius: 30px;
-      padding: 10px;
+      border: 0.25rem solid var(--accent);
+      border-radius: 1.875rem;
+      padding: 0.625rem;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 60px rgba(0,0,0,0.6);
+      box-shadow: 0 1.25rem 3.125rem rgba(0,0,0,0.8), inset 0 0 3.75rem rgba(0,0,0,0.6);
       min-height: 0;
       user-select: none;
       overflow: hidden;
@@ -285,12 +288,12 @@
     .timer-clock {
       font-family: 'Freshman', 'Barlow Condensed', sans-serif;
       color: #fff;
-      text-shadow: 0 0 50px var(--accent-glow);
+      text-shadow: 0 0 3rem var(--accent-glow);
       line-height: 0.85;
       letter-spacing: 0.01em;
       white-space: nowrap;
       display: inline-block;
-      font-size: min(24vw, 42vh);
+      font-size: 18rem;
     }
     .timer-clock.expired { color: var(--red); animation: pulse 1s infinite alternate; }
     @keyframes pulse { 0% { opacity: 1; } 100% { opacity: 0.5; } }
@@ -303,25 +306,26 @@
     .active-player-banner {
       background: var(--accent);
       color: #090d16;
-      border-radius: 24px;
-      padding: 22px 36px;
+      border-radius: 1.5rem;
+      padding: 1.25rem 2.25rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 14px 45px var(--accent-glow);
+      gap: 1rem;
+      box-shadow: 0 0.875rem 2.8rem var(--accent-glow);
       flex: 0 0 auto;
     }
     .active-player-banner .label {
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 800;
       text-transform: uppercase;
-      font-size: clamp(28px, 2.5vw, 42px);
+      font-size: 2.2rem;
       letter-spacing: 0.06em;
       opacity: 0.95;
     }
     .active-player-banner .name { 
       font-family: 'Freshman', 'Barlow Condensed', sans-serif; 
-      font-size: clamp(64px, 6vw, 105px); 
+      font-size: 5.5rem; 
       letter-spacing: 0.02em;
       line-height: 1;
     }
@@ -330,43 +334,67 @@
     .standings-panel {
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 30px;
-      padding: 26px 30px;
+      border-radius: 1.875rem;
+      padding: 1.625rem 1.875rem;
       display: flex;
       flex-direction: column;
       min-height: 0;
-      box-shadow: 0 14px 45px rgba(0,0,0,0.6);
+      box-shadow: 0 0.875rem 2.8rem rgba(0,0,0,0.6);
     }
-    .standings-panel h2 {
+
+    .standings-header {
+      flex: 0 0 auto;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Giant PIN shown before phone connects, disappears once linked */
+    .tv-pin-giant {
+      width: 100%;
+      text-align: center;
+      font-family: 'Freshman', 'Barlow Condensed', sans-serif;
+      font-size: 6.5rem;
+      color: var(--cream);
+      letter-spacing: 0.12em;
+      line-height: 1;
+      text-shadow: 0 0 2rem rgba(255, 255, 255, 0.2);
+      user-select: none;
+    }
+    .tv-scoreboard-title {
+      display: none;
+      width: 100%;
       font-family: 'Barlow Condensed', sans-serif;
       color: var(--cream);
       text-transform: uppercase;
-      font-size: clamp(30px, 2.4vw, 42px);
+      font-size: 2.35rem;
       font-weight: 800;
       letter-spacing: 0.05em;
     }
+    body.tv-linked .tv-pin-giant { display: none; }
+    body.tv-linked .tv-scoreboard-title { display: block; }
+
     #tvStandings {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 0.85rem;
       overflow-y: auto;
-      padding-right: 4px;
-      margin-top: 10px;
+      padding-right: 0.25rem;
     }
     .standing-item {
       flex: 1;
-      min-height: 85px;
-      max-height: 190px;
+      min-height: 4.75rem;
       background: rgba(255,255,255,0.035);
-      border-radius: 20px;
-      padding: 0 28px;
+      border-radius: 1.25rem;
+      padding: 0 1.75rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border: 2px solid var(--card-border);
-      font-size: clamp(44px, 3.8vw, 76px);
+      gap: 1rem;
+      border: 0.125rem solid var(--card-border);
+      font-size: 4.25rem;
       font-family: 'Freshman', 'Barlow Condensed', sans-serif;
       letter-spacing: 0.02em;
       text-transform: uppercase;
@@ -374,36 +402,65 @@
     }
     .standing-item.active { 
       border-color: var(--accent); 
-      border-width: 3px;
+      border-width: 0.2rem;
       background: var(--accent-soft); 
-      box-shadow: 0 0 35px var(--accent-glow);
+      box-shadow: 0 0 2.2rem var(--accent-glow);
     }
+    .p-name-wrap {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    /* Swatch & coin use EM so they automatically size to the player text */
     .p-swatch {
       display: inline-block;
-      width: 28px;
-      height: 28px;
+      width: 0.42em;
+      height: 0.42em;
       border-radius: 50%;
-      margin-right: 20px;
-      vertical-align: middle;
+      margin-right: 0.38em;
       flex: none;
-      box-shadow: 0 0 14px rgba(0,0,0,0.6);
+      box-shadow: 0 0 0.5em rgba(0,0,0,0.6);
     }
+    /* Coins ALWAYS stay gold/yellow */
     .p-coins { 
       font-family: 'Freshman', 'Barlow Condensed', sans-serif; 
-      font-size: clamp(48px, 4.2vw, 84px); 
-      color: var(--accent); 
+      font-size: 4.6rem; 
+      color: var(--gold); 
       letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 0.22em;
+      flex: none;
     }
 
-    /* ==================== PHONE REMOTE (FULL CONTROLS) ==================== */
+    .coin-icon-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 0.88em;
+      height: 0.88em;
+      flex: none;
+    }
+    .coin-img, .coin-svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 0.12em 0.25em rgba(0,0,0,0.5));
+    }
+
+    /* ==================== PHONE REMOTE (REM & EM) ==================== */
     body.mode-command #commandView {
       display: flex;
       flex-direction: column;
       height: 100dvh;
       max-height: 100dvh;
       width: 100%;
-      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
-      gap: 12px;
+      padding: 0.75rem 0.875rem calc(0.75rem + env(safe-area-inset-bottom));
+      gap: 0.75rem;
       overflow: hidden;
       box-sizing: border-box;
       background: #080b12;
@@ -415,48 +472,58 @@
       justify-content: space-between;
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 12px 16px;
+      border-radius: 1rem;
+      padding: 0.75rem 1rem;
       flex: 0 0 auto;
     }
     .remote-active-info {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 0.125rem;
     }
     .remote-active-info .sub {
-      font-size: 11px;
+      font-size: 0.6875rem;
       font-family: 'Barlow Condensed', sans-serif;
       text-transform: uppercase;
       color: var(--muted);
       letter-spacing: 0.08em;
     }
-    .remote-active-info .main-name {
+    .remote-active-info .main-line {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
       font-family: 'Freshman', 'Barlow Condensed', sans-serif;
-      font-size: 26px;
+      font-size: 1.625rem;
       color: var(--cream);
       letter-spacing: 0.02em;
     }
+    .remote-coin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      color: var(--gold);
+      font-size: 1.5rem;
+    }
     .remote-top-clock {
       font-family: 'Freshman', 'Barlow Condensed', sans-serif;
-      font-size: 34px;
+      font-size: 2.125rem;
       color: var(--accent);
       background: rgba(0,0,0,0.3);
-      padding: 4px 14px;
-      border-radius: 12px;
+      padding: 0.25rem 0.875rem;
+      border-radius: 0.75rem;
       border: 1px solid var(--card-border);
       letter-spacing: 0.04em;
     }
 
     .remote-advance-btn {
-      flex: 0 0 68px;
+      flex: 0 0 4.25rem;
       width: 100%;
       background: var(--accent);
       color: #0b0f17;
-      border-radius: 16px;
+      border-radius: 1rem;
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 800;
-      font-size: 24px;
+      font-size: 1.5rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       border: none;
@@ -464,25 +531,25 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 20px var(--accent-glow);
+      box-shadow: 0 0.375rem 1.25rem var(--accent-glow);
     }
     .remote-advance-btn:active { transform: scale(0.98); }
 
     .remote-card {
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 12px 14px;
+      border-radius: 1rem;
+      padding: 0.75rem 0.875rem;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 8px;
+      gap: 0.5rem;
       flex: 1;
       min-height: 0;
     }
     .remote-card-label {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 13px;
+      font-size: 0.8125rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
@@ -492,7 +559,7 @@
 
     .btn-row {
       display: grid;
-      gap: 8px;
+      gap: 0.5rem;
       flex: 1;
       min-height: 0;
     }
@@ -505,17 +572,17 @@
       background: #1a2232;
       color: var(--cream);
       border: 1px solid var(--card-border);
-      border-radius: 12px;
+      border-radius: 0.75rem;
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 700;
-      font-size: 19px;
+      font-size: 1.1875rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 0.375rem;
     }
     button.btn-ctrl:active { transform: scale(0.97); background: #222d42; }
 
@@ -536,12 +603,28 @@
     button.btn-sound {
       background: #141b29;
       border-color: rgba(255, 255, 255, 0.09);
-      font-size: 17px;
+      font-size: 1.0625rem;
     }
     button.btn-sound:active { background: #1f293d; }
   </style>
 </head>
 <body class="mode-setup" data-accent="gold">
+
+  <!-- Shared HD Vector Coin Gradient Definitions (fallback if coin.png isn't uploaded) -->
+  <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
+    <defs>
+      <linearGradient id="hdCoinRim" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fff6b8"/>
+        <stop offset="45%" stop-color="#e5b842"/>
+        <stop offset="100%" stop-color="#9e6d08"/>
+      </linearGradient>
+      <linearGradient id="hdCoinFace" x1="100%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#c98e12"/>
+        <stop offset="55%" stop-color="#f2c94c"/>
+        <stop offset="100%" stop-color="#ffeb94"/>
+      </linearGradient>
+    </defs>
+  </svg>
 
   <!-- ==================== SETUP VIEW ==================== -->
   <div id="setupView">
@@ -558,13 +641,13 @@
     <div class="setup-card" id="syncCard">
       <div class="setup-card-header">
         <h2>Sync TV Screen</h2>
-        <span id="syncStatus" style="font-family:'Barlow Condensed'; font-size:14px; font-weight:700; color:var(--green); text-transform:uppercase; opacity:0;">✓ Connected</span>
+        <span id="syncStatus" style="font-family:'Barlow Condensed'; font-size:0.875rem; font-weight:700; color:var(--green); text-transform:uppercase; opacity:0;">✓ Connected</span>
       </div>
-      <div style="display:flex; align-items:center; gap:10px;">
-        <input type="text" id="remoteCodeInput" inputmode="numeric" maxlength="4" placeholder="Code" style="background:#0d121c; border:1px solid rgba(255,255,255,0.15); color:var(--cream); padding:12px; border-radius:10px; font-size:20px; width:110px; text-align:center; font-weight:700; letter-spacing:0.12em; flex:1;" />
-        <button id="btnLink" onclick="connectToTV()" style="background:var(--card-hover); color:var(--cream); border:1px solid var(--card-border); padding:13px 20px; font-weight:800; border-radius:10px; cursor:pointer; font-family:'Barlow Condensed'; font-size:18px; flex:1; text-transform:uppercase;">Link</button>
+      <div style="display:flex; align-items:center; gap:0.625rem;">
+        <input type="text" id="remoteCodeInput" inputmode="numeric" maxlength="4" placeholder="Code" style="background:#0d121c; border:1px solid rgba(255,255,255,0.15); color:var(--cream); padding:0.75rem; border-radius:0.625rem; font-size:1.25rem; width:6.875rem; text-align:center; font-weight:700; letter-spacing:0.12em; flex:1;" />
+        <button id="btnLink" onclick="connectToTV()" style="background:var(--card-hover); color:var(--cream); border:1px solid var(--card-border); padding:0.8125rem 1.25rem; font-weight:800; border-radius:0.625rem; cursor:pointer; font-family:'Barlow Condensed'; font-size:1.125rem; flex:1; text-transform:uppercase;">Link</button>
       </div>
-      <div style="margin-top:10px; font-size:13px; color:var(--muted);">Open <strong>TV Dashboard</strong> on the TV, enter its 4-digit code here, and tap Link.</div>
+      <div style="margin-top:0.625rem; font-size:0.8125rem; color:var(--muted);">Open <strong>TV Dashboard</strong> on the TV, enter its 4-digit code here, and tap Link.</div>
     </div>
 
     <!-- Split Buttons -->
@@ -578,21 +661,18 @@
   <div id="tvView">
     <div class="tv-grid">
       <div class="left">
-        <!-- Giant Screen-Filling Clock -->
         <div class="timer-card">
           <div id="tvClock" class="timer-clock">00:45</div>
         </div>
-        <!-- Giant On The Clock Banner -->
         <div class="active-player-banner">
           <span class="label">On The Clock</span>
           <span id="tvActivePlayer" class="name">—</span>
         </div>
       </div>
-      <!-- Giant Across-the-Room Scoreboard -->
       <div class="standings-panel">
-        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px;">
-          <h2>Live Scoreboard</h2>
-          <span id="tvCode" style="font-family:'Barlow Condensed'; font-size:20px; color:rgba(255,255,255,0.16); user-select:none; letter-spacing:0.1em; font-weight:700;"></span>
+        <div class="standings-header">
+          <h2 class="tv-scoreboard-title">Live Scoreboard</h2>
+          <div id="tvCode" class="tv-pin-giant"></div>
         </div>
         <div id="tvStandings"></div>
       </div>
@@ -605,7 +685,7 @@
     <div class="remote-top-bar">
       <div class="remote-active-info">
         <span class="sub">On The Clock</span>
-        <span id="cmdActivePlayer" class="main-name">Loading...</span>
+        <div id="cmdActivePlayer" class="main-line">Loading...</div>
       </div>
       <div id="cmdClock" class="remote-top-clock">00:45</div>
     </div>
@@ -629,7 +709,7 @@
 
     <!-- Coins Card -->
     <div class="remote-card">
-      <span class="remote-card-label">Coin Bank ($)</span>
+      <span class="remote-card-label">Coin Bank</span>
       <div class="btn-row cols-2">
         <button class="btn-ctrl" onclick="sendCmd('adjust_coins', 1)">+1 Coin</button>
         <button class="btn-ctrl" onclick="sendCmd('adjust_coins', -1)">-1 Coin</button>
@@ -651,6 +731,8 @@
   </div>
 
   <script>
+    const COIN_IMAGE = 'coin.png';
+
     const availableColors = [
       { name: 'gold', hex: '#e5b842' },
       { name: 'red', hex: '#f43f5e' },
@@ -671,12 +753,12 @@
     let state = {
       time: 45,
       running: false,
-      endTime: null, // Absolute wall-clock epoch timestamp
+      endTime: null,
       activeIdx: 0,
       players: DEFAULT_PLAYERS.map(p => ({ ...p }))
     };
 
-    let isHost = false; // TV is Host (Master), Phone is Remote
+    let isHost = false;
     let hostTimerId = null;
     let localTickerId = null;
     let wsClient = null;
@@ -707,6 +789,20 @@
       ]
     };
 
+    function coinIconHtml() {
+      return `
+        <span class="coin-icon-wrap">
+          <img src="${COIN_IMAGE}" alt="" class="coin-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <svg class="coin-svg" viewBox="0 0 64 64" style="display:none;">
+            <circle cx="32" cy="32" r="30" fill="url(#hdCoinRim)" stroke="#7a5103" stroke-width="2"/>
+            <circle cx="32" cy="32" r="23.5" fill="url(#hdCoinFace)" stroke="#fff7c2" stroke-width="1.5"/>
+            <text x="32" y="43.5" text-anchor="middle" font-family="Barlow Condensed, Arial, sans-serif" font-weight="900" font-size="34" fill="#6b4400">$</text>
+            <text x="32" y="41.5" text-anchor="middle" font-family="Barlow Condensed, Arial, sans-serif" font-weight="900" font-size="34" fill="#fff9d6">$</text>
+          </svg>
+        </span>
+      `;
+    }
+
     const BROKERS = [
       'wss://broker.emqx.io:8084/mqtt',
       'wss://broker.hivemq.com:8884/mqtt'
@@ -718,7 +814,6 @@
       }
     }
 
-    // --- DYNAMIC JUMBOTRON AUTO-FIT (Makes timer fill ~90% of the box) ---
     function fitTimerText() {
       const clock = document.getElementById('tvClock');
       const card = document.querySelector('.timer-card');
@@ -740,6 +835,9 @@
     }
 
     window.addEventListener('resize', fitTimerText);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(fitTimerText);
+    }
 
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('tvCode').textContent = roomCode;
@@ -749,7 +847,6 @@
       startLocalTicker();
     });
 
-    // Real-time local ticker based on absolute timestamps
     function startLocalTicker() {
       if (localTickerId) clearInterval(localTickerId);
       localTickerId = setInterval(() => {
@@ -804,20 +901,19 @@
           const data = JSON.parse(message.toString());
           if (!data || data.sender === clientId) return;
 
-          // TV (HOST)
           if (isHost) {
             if (data.type === 'phone_connect') {
               if (data.players && data.players.length) {
                 state.players = data.players;
               }
+              document.body.classList.add('tv-linked');
               wsPublish({ type: 'tv_pong' });
               broadcastState();
+              updateDashboard();
             } else if (data.type === 'cmd') {
               handleHostCommand(data.action, data.payload);
             }
-          } 
-          // PHONE REMOTE
-          else {
+          } else {
             if (data.type === 'tv_pong') {
               onPhoneLinked();
             } else if (data.type === 'sync_state') {
@@ -845,6 +941,7 @@
     function openTVMode() {
       isHost = true;
       requestWakeLock();
+      document.body.classList.remove('tv-linked');
       activeTopic = 'holiday-draft/' + roomCode;
       document.getElementById('tvCode').textContent = roomCode;
 
@@ -853,7 +950,6 @@
       });
 
       setMode('tv');
-      setTimeout(fitTimerText, 50);
     }
 
     function handleHostCommand(action, payload) {
@@ -991,7 +1087,7 @@
       }
     }
 
-    // --- UI RENDERING (LARGE PRINT FOR 15-FOOT VIEWING) ---
+    // --- UI RENDERING ---
     function updateDashboard() {
       const active = state.players[state.activeIdx] || state.players[0];
       document.body.setAttribute('data-accent', active.color || 'gold');
@@ -1000,7 +1096,6 @@
       const secs = (state.time % 60).toString().padStart(2, '0');
       const clockStr = `${mins}:${secs}`;
 
-      // TV Elements (Display Only)
       const tvClock = document.getElementById('tvClock');
       if (tvClock) {
         tvClock.textContent = clockStr;
@@ -1009,16 +1104,14 @@
       const tvActivePlayer = document.getElementById('tvActivePlayer');
       if (tvActivePlayer) tvActivePlayer.textContent = active.name;
 
-      // Phone Remote Elements
       const cmdClock = document.getElementById('cmdClock');
       if (cmdClock) cmdClock.textContent = clockStr;
 
       const cmdActivePlayer = document.getElementById('cmdActivePlayer');
       if (cmdActivePlayer) {
-        cmdActivePlayer.textContent = `${active.name} ($${active.coins})`;
+        cmdActivePlayer.innerHTML = `<span>${escapeHtml(active.name)}</span><span class="remote-coin-pill">${coinIconHtml()}${active.coins}</span>`;
       }
 
-      // Standings on TV
       const st = document.getElementById('tvStandings');
       if (st) {
         st.innerHTML = '';
@@ -1026,11 +1119,11 @@
           const item = document.createElement('div');
           item.className = 'standing-item ' + (i === state.activeIdx ? 'active' : '');
           item.innerHTML = `
-            <span style="display:flex; align-items:center;">
+            <span class="p-name-wrap">
               <span class="p-swatch" style="background:${colorHex(p.color)}"></span>
               ${escapeHtml(p.name)}
             </span>
-            <span class="p-coins">$${p.coins}</span>
+            <span class="p-coins">${coinIconHtml()}${p.coins}</span>
           `;
           st.appendChild(item);
         });
@@ -1038,6 +1131,7 @@
     }
 
     function setMode(mode) {
+      document.documentElement.classList.toggle('is-tv', mode === 'tv');
       document.body.classList.remove('mode-setup', 'mode-tv', 'mode-command');
       document.body.classList.add('mode-' + mode);
       updateDashboard();
@@ -1065,7 +1159,7 @@
             <input type="text" value="${escapeHtml(p.name)}" oninput="setPlayerName(${idx}, this.value)" placeholder="GM Name" />
             <div class="color-select">${colorDots}</div>
           </div>
-          <button onclick="removePlayer(${idx})" style="background:none; border:none; color:#ef4444; font-size:20px; cursor:pointer; padding:0 6px; flex:none;">✕</button>
+          <button onclick="removePlayer(${idx})" style="background:none; border:none; color:#ef4444; font-size:1.25rem; cursor:pointer; padding:0 0.375rem; flex:none;">✕</button>
         `;
         list.appendChild(row);
       });
