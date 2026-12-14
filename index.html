@@ -8,7 +8,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@500;700&display=swap" rel="stylesheet" />
   
-  <!-- Robust Secure WebSockets via MQTT.js (Cloudflare CDN with unpkg fallback) -->
+  <!-- WebFont CDN: Loads Freshman Varsity font automatically -->
+  <link href="https://fonts.cdnfonts.com/css/freshman" rel="stylesheet" />
+  
+  <!-- Robust Secure WebSockets via MQTT.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.17.0/mqtt.min.js"></script>
   <script>
     if (typeof mqtt === 'undefined') {
@@ -17,10 +20,6 @@
   </script>
 
   <style>
-    @font-face {
-      font-family: 'Freshman';
-      src: url('Freshman.ttf') format('truetype');
-    }
     :root {
       --turf: #0f0f0f;
       --turf-light: #1a1a1a;
@@ -272,11 +271,12 @@
       min-height: 0;
     }
     .timer-clock {
-      font-family: 'Freshman', 'Barlow Condensed', Impact, sans-serif;
+      font-family: 'Freshman', 'Barlow Condensed', sans-serif;
       font-size: clamp(96px, 15vw, 180px);
       color: #fff;
       text-shadow: 0 0 30px var(--accent);
       line-height: 1;
+      letter-spacing: 0.04em;
     }
     .timer-clock.expired { color: var(--red); animation: pulse 1s infinite alternate; }
     @keyframes pulse { 0% { opacity: 1; } 100% { opacity: 0.6; } }
@@ -293,8 +293,9 @@
       flex: none;
     }
     .active-player-banner .name { 
-      font-family: 'Freshman', 'Barlow Condensed', Impact, sans-serif; 
+      font-family: 'Freshman', 'Barlow Condensed', sans-serif; 
       font-size: clamp(32px, 4vw, 52px); 
+      letter-spacing: 0.02em;
     }
 
     .standings-panel {
@@ -336,7 +337,11 @@
       vertical-align: middle;
       box-shadow: 0 0 8px rgba(0,0,0,0.4);
     }
-    .p-coins { font-family: 'Freshman', 'Barlow Condensed', Impact, sans-serif; font-size: 26px; color: var(--accent); }
+    .p-coins { 
+      font-family: 'Freshman', 'Barlow Condensed', sans-serif; 
+      font-size: 26px; 
+      color: var(--accent); 
+    }
 
     .coin-icon {
       display: inline-block;
@@ -369,11 +374,11 @@
       background: #25382e;
       color: var(--cream);
       border: 1px solid var(--accent-glow);
-      padding: 16px 10px;
+      padding: 16px 8px;
       border-radius: 10px;
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 800;
-      font-size: 18px;
+      font-size: 17px;
       text-transform: uppercase;
       cursor: pointer;
     }
@@ -397,7 +402,7 @@
       cursor: pointer;
     }
     .cmd-clock {
-      font-family: 'Freshman', 'Barlow Condensed', Impact, sans-serif;
+      font-family: 'Freshman', 'Barlow Condensed', sans-serif;
       font-size: 26px;
       background: rgba(0,0,0,0.2);
       padding: 4px 10px;
@@ -492,12 +497,16 @@
       </div>
     </div>
 
+    <!-- Themed Game Sounds -->
     <div class="cmd-section">
-      <h2>Sounds</h2>
-      <div class="btn-grid cols-3">
-        <button class="action" onclick="playSound('whistle')">📢 Whistle</button>
-        <button class="action" onclick="playSound('buzzer')">🚨 Buzzer</button>
-        <button class="action" onclick="playSound('bell')">🔔 Bell</button>
+      <h2>Game Sounds</h2>
+      <div class="btn-grid" style="margin-bottom: 10px;">
+        <button class="action primary" onclick="playSound('draft_chime')">🎺 Draft Chime</button>
+        <button class="action danger" onclick="playSound('round_over')">🎮 Round Over</button>
+      </div>
+      <div class="btn-grid">
+        <button class="action" onclick="playSound('coin')">🪙 Coin Ding</button>
+        <button class="action" onclick="playSound('applause')">👏 Applause</button>
       </div>
     </div>
   </div>
@@ -537,7 +546,29 @@
 
     const STORAGE_KEY = 'holidayDraftSetup_v2';
 
-    // Reliable public WSS brokers
+    // Game Audio Source Mappings (Local repo files with direct online fallbacks)
+    const SOUND_SOURCES = {
+      draft_chime: [
+        'draft_chime.mp3',
+        'https://www.myinstants.com/media/sounds/nfl-draft-chime.mp3'
+      ],
+      round_over: [
+        'round_over.mp3',
+        'https://www.myinstants.com/media/sounds/halo-reach-round-over-voice.mp3'
+      ],
+      coin: [
+        'coin.mp3',
+        'https://www.myinstants.com/media/sounds/mario-coin-sound.mp3'
+      ],
+      applause: [
+        'applause.mp3',
+        'https://www.myinstants.com/media/sounds/applause.mp3'
+      ],
+      clock_start: [
+        'clock_start.mp3'
+      ]
+    };
+
     const BROKERS = [
       'wss://broker.emqx.io:8084/mqtt',
       'wss://broker.hivemq.com:8884/mqtt'
@@ -606,7 +637,6 @@
           if (!data || data.sender === clientId) return;
 
           if (data.type === 'ping') {
-            // TV answers ping with pong so phone knows it is linked
             wsPublish({ type: 'pong' });
           } else if (data.type === 'pong') {
             onPhoneLinked();
@@ -657,7 +687,7 @@
       const btnLink = document.getElementById('btnLink');
       btnLink.textContent = 'Linking...';
       btnLink.disabled = true;
-      setSyncStatus('Connecting via WebSocket...', '#d4af37');
+      setSyncStatus('Connecting...', '#d4af37');
 
       activeTopic = 'holiday-draft/' + code;
 
@@ -691,7 +721,6 @@
       document.getElementById('syncCard').classList.remove('locked-warning');
       setSyncStatus('✓ Phone Linked', '#45b36b');
 
-      // Send current phone roster directly to TV
       pushState();
     }
 
@@ -763,6 +792,7 @@
       });
       saveSetupLocally();
       pushState();
+      playSound('draft_chime');
       updateDashboard();
       setMode('command');
     }
@@ -823,33 +853,85 @@
       }
     }
 
+    // --- GAME AUDIO SYSTEM ---
     function playSound(type, broadcast = true) {
-      const ctx = getAudioCtx();
-      if (ctx) {
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        if (type === 'whistle') {
-          osc.frequency.setValueAtTime(2400, now);
-          osc.frequency.exponentialRampToValueAtTime(2800, now + 0.1);
-          gain.gain.setValueAtTime(0.2, now);
-        } else if (type === 'buzzer') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(100, now);
-          gain.gain.setValueAtTime(0.3, now);
-        } else if (type === 'bell') {
-          osc.frequency.setValueAtTime(1000, now);
-          gain.gain.setValueAtTime(0.2, now);
-        }
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(now + 0.4);
-      }
+      const sources = SOUND_SOURCES[type] || [];
+      tryAudioSources(sources, 0, () => {
+        playSyntheticGameAudio(type);
+      });
 
       if (broadcast) {
         wsPublish({ type: 'sound', sound: type });
       }
+    }
+
+    function tryAudioSources(sources, idx, fallbackFn) {
+      if (!sources || idx >= sources.length) {
+        if (fallbackFn) fallbackFn();
+        return;
+      }
+      const audio = new Audio(sources[idx]);
+      const promise = audio.play();
+      if (promise !== undefined) {
+        promise.catch(() => {
+          tryAudioSources(sources, idx + 1, fallbackFn);
+        });
+      }
+    }
+
+    function playSyntheticGameAudio(type) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      if (type === 'draft_chime') {
+        playTubularBell(740, now, 1.4);
+        playTubularBell(587, now + 0.55, 2.0);
+      } else if (type === 'clock_start') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.15);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.25);
+      } else if (type === 'round_over') {
+        // Deep resonant dramatic gong if file not yet loaded
+        playTubularBell(146.83, now, 2.5); // D3 gong
+      } else if (type === 'coin') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(987, now);
+        osc.frequency.setValueAtTime(1318, now + 0.08);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.4);
+      } else if (type === 'applause') {
+        [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+          playTubularBell(f, now + (i * 0.08), 1.0);
+        });
+      }
+    }
+
+    function playTubularBell(freq, start, duration) {
+      const ctx = getAudioCtx();
+      [freq, freq * 2.01, freq * 3.02].forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, start);
+        const amp = (0.35 / (idx + 1));
+        gain.gain.setValueAtTime(amp, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + duration);
+      });
     }
 
     function pushState() {
@@ -859,7 +941,7 @@
     function startTimer() {
       if (state.running || state.time <= 0) return;
       state.running = true;
-      playSound('whistle');
+      playSound('clock_start');
       pushState();
       updateDashboard();
 
@@ -870,7 +952,8 @@
           if (state.time === 0) {
             state.running = false;
             clearInterval(timerId);
-            playSound('buzzer');
+            // Halo Announcer: "Round Over" at 00:00
+            playSound('round_over');
           }
           pushState();
           updateDashboard();
@@ -898,13 +981,14 @@
       state.time = 45;
       state.running = false;
       clearInterval(timerId);
-      playSound('bell');
+      playSound('draft_chime');
       pushState();
       updateDashboard();
     }
 
     function adjustCoins(n) {
       state.players[state.activeIdx].coins += n;
+      playSound('coin');
       pushState();
       updateDashboard();
     }
