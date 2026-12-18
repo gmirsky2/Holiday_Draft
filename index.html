@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>The Holiday Draft Console</title>
+  <title>Gift Draft</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -16,31 +16,40 @@
 
   <style>
     :root {
-      --bg: #080b12;
-      --card: #121826;
-      --card-border: rgba(255, 255, 255, 0.08);
-      --card-hover: #192234;
-      --gold: #e5b842;
-      --gold-glow: rgba(229, 184, 66, 0.3);
+      --bg: #070a12;
+      --card: #111827;
+      --card-border: rgba(255, 255, 255, 0.1);
+      --card-hover: #1a2438;
+      --gold: #f0c243;
+      --gold-glow: rgba(240, 194, 67, 0.38);
       --red: #ef4444;
       --green: #10b981;
       --cream: #f8fafc;
       --muted: #94a3b8;
       --accent: var(--gold);
-      --accent-glow: rgba(229, 184, 66, 0.35);
-      --accent-soft: rgba(229, 184, 66, 0.14);
+      --accent-glow: rgba(240, 194, 67, 0.38);
+      --accent-soft: rgba(240, 194, 67, 0.16);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      background: var(--bg);
     }
 
     html { font-size: 100%; }
-    html.is-tv { font-size: clamp(12px, min(0.85vw, 1.5vh), 34px); }
+    html.is-tv { font-size: min(1.15vw, 1.9vh); }
 
-    body[data-accent="gold"]   { --accent: #e5b842; --accent-glow: rgba(229, 184, 66, 0.35); --accent-soft: rgba(229, 184, 66, 0.14); }
-    body[data-accent="red"]    { --accent: #f43f5e; --accent-glow: rgba(244, 63, 94, 0.35);  --accent-soft: rgba(244, 63, 94, 0.14); }
-    body[data-accent="blue"]   { --accent: #38bdf8; --accent-glow: rgba(56, 189, 248, 0.35); --accent-soft: rgba(56, 189, 248, 0.14); }
-    body[data-accent="green"]  { --accent: #34d399; --accent-glow: rgba(52, 211, 153, 0.35); --accent-soft: rgba(52, 211, 153, 0.14); }
-    body[data-accent="orange"] { --accent: #fb923c; --accent-glow: rgba(251, 146, 60, 0.35); --accent-soft: rgba(251, 146, 60, 0.14); }
-    body[data-accent="purple"] { --accent: #a855f7; --accent-glow: rgba(168, 85, 247, 0.35); --accent-soft: rgba(168, 85, 247, 0.14); }
-    body[data-accent="pink"]   { --accent: #f472b6; --accent-glow: rgba(244, 114, 182, 0.35); --accent-soft: rgba(244, 114, 182, 0.14); }
+    body[data-accent="gold"]   { --accent: #f0c243; --accent-glow: rgba(240, 194, 67, 0.42); --accent-soft: rgba(240, 194, 67, 0.16); }
+    body[data-accent="red"]    { --accent: #f43f5e; --accent-glow: rgba(244, 63, 94, 0.42);  --accent-soft: rgba(244, 63, 94, 0.16); }
+    body[data-accent="blue"]   { --accent: #38bdf8; --accent-glow: rgba(56, 189, 248, 0.42); --accent-soft: rgba(56, 189, 248, 0.16); }
+    body[data-accent="green"]  { --accent: #34d399; --accent-glow: rgba(52, 211, 153, 0.42); --accent-soft: rgba(52, 211, 153, 0.16); }
+    body[data-accent="orange"] { --accent: #fb923c; --accent-glow: rgba(251, 146, 60, 0.42); --accent-soft: rgba(251, 146, 60, 0.16); }
+    body[data-accent="purple"] { --accent: #a855f7; --accent-glow: rgba(168, 85, 247, 0.42); --accent-soft: rgba(168, 85, 247, 0.16); }
+    body[data-accent="pink"]   { --accent: #f472b6; --accent-glow: rgba(244, 114, 182, 0.42); --accent-soft: rgba(244, 114, 182, 0.16); }
 
     * { 
       box-sizing: border-box; 
@@ -51,9 +60,10 @@
     }
 
     body {
-      background: var(--bg);
+      background: radial-gradient(circle at 50% 0%, #131c31 0%, var(--bg) 65%);
       color: var(--cream);
       font-family: 'Barlow', sans-serif;
+      min-height: 100vh;
       min-height: 100dvh;
       overflow-x: hidden;
     }
@@ -67,6 +77,7 @@
       grid-template-columns: 1.55fr 1fr;
       grid-template-rows: auto auto 1fr;
       gap: 1rem;
+      height: 100vh;
       height: 100dvh;
       width: 100%;
       padding: 1.25rem;
@@ -74,11 +85,11 @@
     }
 
     .setup-card {
-      background: var(--card);
+      background: linear-gradient(180deg, rgba(22, 30, 48, 0.96) 0%, rgba(14, 20, 33, 0.98) 100%);
       border: 1px solid var(--card-border);
       border-radius: 1.125rem;
       padding: 1.25rem;
-      box-shadow: 0 0.625rem 1.875rem rgba(0,0,0,0.4);
+      box-shadow: 0 0.75rem 2.25rem rgba(0,0,0,0.45);
     }
     .setup-card.draft-card {
       grid-column: 1;
@@ -103,10 +114,14 @@
     .setup-card h2 {
       font-family: 'Barlow Condensed', sans-serif;
       font-size: 1.375rem;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--cream);
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
+    }
+    .setup-brand-tag {
+      color: var(--gold);
+      margin-right: 0.35rem;
     }
     .setup-card-header {
       display: flex;
@@ -145,6 +160,7 @@
       body.mode-setup #setupView {
         display: flex;
         flex-direction: column;
+        height: 100vh;
         height: 100dvh;
         padding: 0.875rem;
         gap: 0.75rem;
@@ -159,15 +175,15 @@
       display: flex;
       gap: 0.625rem;
       align-items: center;
-      background: rgba(255,255,255,0.03);
+      background: rgba(255,255,255,0.035);
       border: 1px solid var(--card-border);
       padding: 0.75rem;
       border-radius: 0.75rem;
     }
     .player-row input[type="text"] {
       width: 100%;
-      background: #0d121c;
-      border: 1px solid rgba(255,255,255,0.12);
+      background: #0b101a;
+      border: 1px solid rgba(255,255,255,0.14);
       color: var(--cream);
       padding: 0.5625rem 0.75rem;
       border-radius: 0.5rem;
@@ -198,7 +214,7 @@
       flex: none;
       background: rgba(255,255,255,0.04);
       color: var(--cream);
-      border: 1px dashed rgba(255,255,255,0.2);
+      border: 1px dashed rgba(255,255,255,0.22);
       width: 100%;
       padding: 0.75rem;
       border-radius: 0.625rem;
@@ -212,8 +228,8 @@
 
     .btn-tv-mode {
       flex: 1;
-      background: #182030;
-      border: 1px solid var(--card-border);
+      background: #182236;
+      border: 1px solid rgba(255,255,255,0.12);
       color: var(--cream);
       padding: 1.125rem 0.75rem;
       border-radius: 0.875rem;
@@ -225,9 +241,9 @@
     }
     .btn-lock-in {
       flex: 1.5;
-      background: var(--gold);
+      background: linear-gradient(135deg, #f8d466 0%, var(--gold) 100%);
       border: none;
-      color: #0b0f17;
+      color: #090d16;
       padding: 1.125rem 0.75rem;
       border-radius: 0.875rem;
       font-family: 'Barlow Condensed', sans-serif;
@@ -235,163 +251,270 @@
       font-size: 1.25rem;
       text-transform: uppercase;
       cursor: pointer;
+      box-shadow: 0 0.4rem 1.25rem rgba(240, 194, 67, 0.28);
     }
     .btn-lock-in:disabled {
       opacity: 0.35;
       cursor: not-allowed;
+      box-shadow: none;
     }
 
-    /* ==================== TV DASHBOARD VIEW ==================== */
+    /* ==================== EPIC ADAPTIVE TV DASHBOARD ==================== */
+    body.mode-tv {
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      max-height: 100vh !important;
+      overflow: hidden !important;
+      background:
+        radial-gradient(circle at 28% 20%, var(--accent-soft) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+        #060910 !important;
+    }
+
     body.mode-tv #tvView {
-      display: block;
-      height: 100dvh;
-      padding: 1.5rem;
+      display: block !important;
+      width: 100% !important;
+      height: 100% !important;
+      padding: 1.5rem 1.8rem !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+      position: relative;
+    }
+
+    /* FULL-SCREEN JUMBOTRON WAITING SCREEN (SHOWN BEFORE PHONE CONNECTS) */
+    #tvWaitingScreen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      gap: 1.45rem;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(240, 194, 67, 0.14) 0%, transparent 55%),
+        radial-gradient(circle at center, #151f33 0%, #070a12 100%);
+      border: 0.28rem solid var(--accent);
+      border-radius: 2rem;
+      padding: 2rem;
+      box-sizing: border-box;
+      box-shadow: 0 0 4rem var(--accent-glow), inset 0 0 5rem rgba(0,0,0,0.85);
+      position: relative;
       overflow: hidden;
     }
-    .tv-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 2rem;
-      height: 100%;
-      align-items: stretch;
+    body.tv-linked #tvWaitingScreen {
+      display: none !important;
     }
+
+    .tv-waiting-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2.25rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--gold);
+      letter-spacing: 0.22em;
+      text-shadow: 0 0 1.4rem rgba(240, 194, 67, 0.45);
+    }
+    .tv-waiting-subtitle {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 3.45rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--cream);
+      letter-spacing: 0.05em;
+      margin-top: -0.55rem;
+    }
+    .tv-pin-display-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.025) 100%);
+      border: 0.3rem solid var(--accent);
+      border-radius: 2rem;
+      padding: 1.4rem 4.8rem;
+      box-shadow: 0 0 4rem var(--accent-glow), inset 0 0 2.5rem rgba(0,0,0,0.55);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .tv-pin-label {
+      font-size: 1.2rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--gold);
+      letter-spacing: 0.22em;
+      margin-bottom: 0.3rem;
+      opacity: 0.9;
+    }
+    .tv-waiting-code-digits {
+      font-family: 'Freshman', 'Barlow Condensed', sans-serif;
+      font-size: 8.4rem;
+      color: #ffffff;
+      letter-spacing: 0.18em;
+      text-indent: 0.18em;
+      line-height: 1;
+      text-shadow: 0 0 2.8rem var(--accent-glow);
+    }
+    .tv-waiting-instructions {
+      font-size: 1.55rem;
+      color: var(--cream);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+    .tv-waiting-instructions strong {
+      color: var(--gold);
+    }
+    .tv-pin-status {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 0.42rem 1.35rem;
+      border-radius: 999px;
+    }
+
+    /* THE DRAFT BOARD (HIDDEN UNTIL PHONE CONNECTS) */
+    .tv-grid {
+      display: grid !important;
+      grid-template-columns: 1.18fr 1fr !important;
+      gap: 1.6rem !important;
+      width: 100% !important;
+      height: 100% !important;
+      align-items: stretch !important;
+      box-sizing: border-box !important;
+    }
+    body:not(.tv-linked) .tv-grid {
+      display: none !important;
+    }
+
     .tv-grid .left {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 1.25rem;
+      gap: 1.4rem;
+      height: 100%;
       min-height: 0;
+      box-sizing: border-box;
     }
-
-    /* FULL-SCREEN PIN OVERLAY (90% black / 10% transparent until connected) */
-    .tv-pin-overlay {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      z-index: 9999;
-      background: rgba(0, 0, 0, 0.90);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1vw;
-      user-select: none;
-      overflow: hidden;
-    }
-    body.tv-linked .tv-pin-overlay {
-      display: none;
-    }
-    .tv-pin-giant {
-      font-family: 'Freshman', 'Barlow Condensed', sans-serif;
-      color: var(--cream);
-      line-height: 0.85;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-      text-align: center;
-      text-shadow: 0 0 4rem rgba(255, 255, 255, 0.22);
-      font-size: min(40vw, 75vh);
-    }
-    .tv-pin-status {
-      position: absolute;
-      bottom: 1rem;
-      left: 0;
-      right: 0;
-      text-align: center;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 1.1rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.45);
-    }
-
-    /* JUMBOTRON TIMER */
+    
+    /* JUMBOTRON TIMER (FAST CSS RENDERING, NO SVG CPU LAG) */
     .timer-card {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at center, #161e2e 0%, #0d121c 100%);
-      border: 0.25rem solid var(--accent);
+      background:
+        radial-gradient(circle at center, rgba(28, 39, 64, 0.92) 0%, #0b101b 100%);
+      border: 0.3rem solid var(--accent);
       border-radius: 1.875rem;
-      padding: 0.625rem;
+      padding: 0.75rem;
       text-align: center;
-      box-shadow: 0 1.25rem 3.125rem rgba(0,0,0,0.8), inset 0 0 3.75rem rgba(0,0,0,0.6);
+      box-shadow: 0 1.25rem 3.5rem rgba(0,0,0,0.85), 0 0 2.8rem var(--accent-glow), inset 0 0 4rem rgba(0,0,0,0.65);
       min-height: 0;
       user-select: none;
       overflow: hidden;
+      box-sizing: border-box;
+      position: relative;
+    }
+    .timer-card::before {
+      content: "";
+      position: absolute;
+      inset: 0.55rem;
+      border-radius: 1.35rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      pointer-events: none;
     }
     .timer-clock {
       font-family: 'Freshman', 'Barlow Condensed', sans-serif;
-      color: #fff;
-      text-shadow: 0 0 3rem var(--accent-glow);
+      color: #ffffff;
+      text-shadow: 0 0 2.8rem var(--accent-glow);
       line-height: 0.85;
-      letter-spacing: 0.01em;
+      letter-spacing: 0.02em;
       white-space: nowrap;
       display: inline-block;
-      font-size: 18rem;
+      font-size: 16rem;
     }
-    .timer-clock.expired { color: var(--red); animation: pulse 1s infinite alternate; }
+    .timer-clock.expired { color: var(--red); text-shadow: 0 0 2.8rem rgba(239, 68, 68, 0.7); animation: pulse 1s infinite alternate; }
     @keyframes pulse { 0% { opacity: 1; } 100% { opacity: 0.5; } }
-
-    @media (max-width: 900px) {
-      .tv-grid { grid-template-columns: 1fr; height: auto; }
-    }
 
     /* GIANT ON THE CLOCK BANNER */
     .active-player-banner {
-      background: var(--accent);
-      color: #090d16;
+      background: linear-gradient(135deg, var(--accent) 0%, #ffffff 240%);
+      color: #080c14;
       border-radius: 1.5rem;
-      padding: 1.25rem 2.25rem;
+      padding: 1.15rem 2.2rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
-      box-shadow: 0 0.875rem 2.8rem var(--accent-glow);
+      box-shadow: 0 0.85rem 2.8rem var(--accent-glow);
       flex: 0 0 auto;
+      box-sizing: border-box;
     }
     .active-player-banner .label {
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 800;
       text-transform: uppercase;
-      font-size: 2.2rem;
-      letter-spacing: 0.06em;
-      opacity: 0.95;
+      font-size: 2.1rem;
+      letter-spacing: 0.08em;
+      opacity: 0.9;
     }
     .active-player-banner .name { 
       font-family: 'Freshman', 'Barlow Condensed', sans-serif; 
-      font-size: 5.5rem; 
+      font-size: 4.8rem; 
       letter-spacing: 0.02em;
       line-height: 1;
     }
 
     /* GIANT SCOREBOARD PANEL */
     .standings-panel {
-      background: var(--card);
-      border: 1px solid var(--card-border);
+      background: linear-gradient(180deg, rgba(20, 28, 46, 0.95) 0%, rgba(11, 16, 28, 0.98) 100%);
+      border: 0.15rem solid rgba(255, 255, 255, 0.11);
       border-radius: 1.875rem;
-      padding: 1.625rem 1.875rem;
+      padding: 1.4rem 1.65rem;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
       min-height: 0;
-      box-shadow: 0 0.875rem 2.8rem rgba(0,0,0,0.6);
+      box-shadow: 0 0.9rem 3rem rgba(0,0,0,0.65);
+      box-sizing: border-box;
     }
 
     .standings-header {
       flex: 0 0 auto;
-      margin-bottom: 1rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
     }
     .tv-scoreboard-title {
-      width: 100%;
       font-family: 'Barlow Condensed', sans-serif;
       color: var(--cream);
       text-transform: uppercase;
-      font-size: 2.35rem;
+      font-size: 2.2rem;
       font-weight: 800;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.07em;
+    }
+    .tv-live-pill {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(240, 194, 67, 0.12);
+      border: 1px solid rgba(240, 194, 67, 0.35);
+      padding: 0.25rem 0.85rem;
+      border-radius: 999px;
+      flex: none;
     }
 
     #tvStandings {
@@ -399,32 +522,33 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 0.85rem;
-      overflow-y: auto;
-      padding-right: 0.25rem;
+      gap: 0.75rem;
+      min-height: 0;
+      box-sizing: border-box;
     }
     .standing-item {
       flex: 1;
-      min-height: 4.75rem;
-      background: rgba(255,255,255,0.035);
-      border-radius: 1.25rem;
-      padding: 0 1.75rem;
+      min-height: 0;
+      background: rgba(255,255,255,0.04);
+      border-radius: 1.15rem;
+      padding: 0 1.65rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
-      border: 0.125rem solid var(--card-border);
-      font-size: 4.25rem;
+      border: 0.15rem solid rgba(255, 255, 255, 0.08);
+      font-size: 3.6rem;
       font-family: 'Freshman', 'Barlow Condensed', sans-serif;
       letter-spacing: 0.02em;
       text-transform: uppercase;
       transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      box-sizing: border-box;
     }
     .standing-item.active { 
       border-color: var(--accent); 
-      border-width: 0.2rem;
+      border-width: 0.25rem;
       background: var(--accent-soft); 
-      box-shadow: 0 0 2.2rem var(--accent-glow);
+      box-shadow: 0 0 2.4rem var(--accent-glow);
     }
     .p-name-wrap {
       display: flex;
@@ -441,11 +565,11 @@
       border-radius: 50%;
       margin-right: 0.38em;
       flex: none;
-      box-shadow: 0 0 0.5em rgba(0,0,0,0.6);
+      box-shadow: 0 0 0.55em rgba(0,0,0,0.65);
     }
     .p-coins { 
       font-family: 'Freshman', 'Barlow Condensed', sans-serif; 
-      font-size: 4.6rem; 
+      font-size: 4rem; 
       color: var(--gold); 
       letter-spacing: 0.03em;
       display: flex;
@@ -470,10 +594,35 @@
       filter: drop-shadow(0 0.12em 0.25em rgba(0,0,0,0.5));
     }
 
+    .tv-fullscreen-toggle {
+      position: absolute;
+      top: 0.6rem;
+      right: 0.6rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--cream);
+      border-radius: 0.6rem;
+      padding: 0.38rem 0.78rem;
+      font-size: 0.82rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      cursor: pointer;
+      opacity: 0.45;
+      transition: opacity 0.2s ease, background 0.2s ease;
+      z-index: 20;
+    }
+    .tv-fullscreen-toggle:hover, .tv-fullscreen-toggle:focus {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
     /* ==================== PHONE REMOTE ==================== */
     body.mode-command #commandView {
       display: flex;
       flex-direction: column;
+      height: 100vh;
       height: 100dvh;
       max-height: 100dvh;
       width: 100%;
@@ -481,14 +630,14 @@
       gap: 0.75rem;
       overflow: hidden;
       box-sizing: border-box;
-      background: #080b12;
+      background: radial-gradient(circle at 50% 0%, #131c31 0%, #070a12 65%);
     }
 
     .remote-top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--card);
+      background: linear-gradient(180deg, rgba(22, 30, 48, 0.96) 0%, rgba(14, 20, 33, 0.98) 100%);
       border: 1px solid var(--card-border);
       border-radius: 1rem;
       padding: 0.75rem 1rem;
@@ -526,7 +675,7 @@
       font-family: 'Freshman', 'Barlow Condensed', sans-serif;
       font-size: 2.125rem;
       color: var(--accent);
-      background: rgba(0,0,0,0.3);
+      background: rgba(0,0,0,0.35);
       padding: 0.25rem 0.875rem;
       border-radius: 0.75rem;
       border: 1px solid var(--card-border);
@@ -536,25 +685,25 @@
     .remote-advance-btn {
       flex: 0 0 4.25rem;
       width: 100%;
-      background: var(--accent);
-      color: #0b0f17;
+      background: linear-gradient(135deg, var(--accent) 0%, #ffffff 220%);
+      color: #090d16;
       border-radius: 1rem;
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 800;
       font-size: 1.5rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       border: none;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0.375rem 1.25rem var(--accent-glow);
+      box-shadow: 0 0.4rem 1.4rem var(--accent-glow);
     }
     .remote-advance-btn:active { transform: scale(0.98); }
 
     .remote-card {
-      background: var(--card);
+      background: linear-gradient(180deg, rgba(20, 28, 45, 0.96) 0%, rgba(13, 19, 32, 0.98) 100%);
       border: 1px solid var(--card-border);
       border-radius: 1rem;
       padding: 0.75rem 0.875rem;
@@ -587,9 +736,9 @@
     button.btn-ctrl {
       width: 100%;
       height: 100%;
-      background: #1a2232;
+      background: #1a2438;
       color: var(--cream);
-      border: 1px solid var(--card-border);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 0.75rem;
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 700;
@@ -602,28 +751,28 @@
       justify-content: center;
       gap: 0.375rem;
     }
-    button.btn-ctrl:active { transform: scale(0.97); background: #222d42; }
+    button.btn-ctrl:active { transform: scale(0.97); background: #23304a; }
 
     button.btn-start {
-      background: #065f46;
-      border-color: #059669;
+      background: linear-gradient(180deg, #059669 0%, #065f46 100%);
+      border-color: #10b981;
       color: #ecfdf5;
     }
     button.btn-start:active { background: #047857; }
 
     button.btn-pause {
-      background: #7f1d1d;
-      border-color: #dc2626;
+      background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
+      border-color: #ef4444;
       color: #fef2f2;
     }
     button.btn-pause:active { background: #991b1b; }
 
     button.btn-sound {
-      background: #141b29;
-      border-color: rgba(255, 255, 255, 0.09);
+      background: #141c2e;
+      border-color: rgba(255, 255, 255, 0.1);
       font-size: 1.0625rem;
     }
-    button.btn-sound:active { background: #1f293d; }
+    button.btn-sound:active { background: #1f2b45; }
   </style>
 </head>
 <body class="mode-setup" data-accent="gold">
@@ -648,7 +797,7 @@
   <div id="setupView">
     <div class="setup-card draft-card">
       <div class="setup-card-header">
-        <h2>Draft Setup</h2>
+        <h2><span class="setup-brand-tag">Gift Draft</span> Setup</h2>
         <button class="reset-btn" onclick="resetDefaults()">Reset Defaults</button>
       </div>
       <div id="playerSetupList"></div>
@@ -662,7 +811,7 @@
         <span id="syncStatus" style="font-family:'Barlow Condensed'; font-size:0.875rem; font-weight:700; color:var(--green); text-transform:uppercase; opacity:0;">✓ Connected</span>
       </div>
       <div style="display:flex; align-items:center; gap:0.625rem;">
-        <input type="text" id="remoteCodeInput" inputmode="numeric" maxlength="4" placeholder="Code" style="background:#0d121c; border:1px solid rgba(255,255,255,0.15); color:var(--cream); padding:0.75rem; border-radius:0.625rem; font-size:1.25rem; width:6.875rem; text-align:center; font-weight:700; letter-spacing:0.12em; flex:1;" />
+        <input type="text" id="remoteCodeInput" inputmode="numeric" maxlength="4" placeholder="Code" style="background:#0b101a; border:1px solid rgba(255,255,255,0.16); color:var(--cream); padding:0.75rem; border-radius:0.625rem; font-size:1.25rem; width:6.875rem; text-align:center; font-weight:700; letter-spacing:0.12em; flex:1;" />
         <button id="btnLink" onclick="connectToTV()" style="background:var(--card-hover); color:var(--cream); border:1px solid var(--card-border); padding:0.8125rem 1.25rem; font-weight:800; border-radius:0.625rem; cursor:pointer; font-family:'Barlow Condensed'; font-size:1.125rem; flex:1; text-transform:uppercase;">Link</button>
       </div>
       <div id="syncHint" style="margin-top:0.625rem; font-size:0.8125rem; color:var(--muted);">Open <strong>TV Dashboard</strong> on the TV, enter its 4-digit code here, and tap Link.</div>
@@ -677,12 +826,23 @@
 
   <!-- ==================== TV DASHBOARD VIEW (100% DISPLAY-ONLY) ==================== -->
   <div id="tvView">
-    <!-- Full-screen 90% black overlay showing ONLY the giant PIN until connected -->
-    <div id="tvPinOverlay" class="tv-pin-overlay">
-      <div id="tvCode" class="tv-pin-giant"></div>
+    <button class="tv-fullscreen-toggle" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+
+    <!-- 1. FULLSCREEN JUMBOTRON WAITING SCREEN -->
+    <div id="tvWaitingScreen">
+      <div class="tv-waiting-title">Gift Draft &bull; Jumbotron</div>
+      <div class="tv-waiting-subtitle">Connect Commissioner Remote</div>
+      <div class="tv-pin-display-card">
+        <div class="tv-pin-label">Room Pin Code</div>
+        <div id="tvCode" class="tv-waiting-code-digits">----</div>
+      </div>
+      <div class="tv-waiting-instructions">
+        Open Gift Draft on your phone &bull; Enter the 4-digit code &bull; Tap <strong>LINK</strong>
+      </div>
       <div id="tvPinStatus" class="tv-pin-status">Connecting...</div>
     </div>
 
+    <!-- 2. LIVE DRAFT BOARD (APPEARS AUTOMATICALLY ONCE LINKED) -->
     <div class="tv-grid">
       <div class="left">
         <div class="timer-card">
@@ -695,7 +855,8 @@
       </div>
       <div class="standings-panel">
         <div class="standings-header">
-          <h2 class="tv-scoreboard-title">Live Scoreboard</h2>
+          <h2 class="tv-scoreboard-title">Gift Draft &bull; Scoreboard</h2>
+          <span class="tv-live-pill">● Live</span>
         </div>
         <div id="tvStandings"></div>
       </div>
@@ -706,7 +867,7 @@
   <div id="commandView">
     <div class="remote-top-bar">
       <div class="remote-active-info">
-        <span class="sub">On The Clock</span>
+        <span class="sub">Gift Draft &bull; On The Clock</span>
         <div class="main-line">
           <span id="cmdPlayerName">Loading...</span>
           <span id="cmdCoinWrap" class="remote-coin-pill"></span>
@@ -755,7 +916,7 @@
     const COIN_IMAGE = 'coin.png';
 
     const availableColors = [
-      { name: 'gold', hex: '#e5b842' },
+      { name: 'gold', hex: '#f0c243' },
       { name: 'red', hex: '#f43f5e' },
       { name: 'blue', hex: '#38bdf8' },
       { name: 'green', hex: '#34d399' },
@@ -814,10 +975,10 @@
       ]
     };
 
-    // Multiple reliable WSS brokers with automatic failover & parallel phone racing
+    // Multiple reliable WSS brokers with EMQX first + automatic failover & parallel phone racing
     const BROKERS = [
-      { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },
       { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
+      { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },
       { name: 'Mosquitto', url: 'wss://test.mosquitto.org:8081/mqtt' }
     ];
 
@@ -880,6 +1041,14 @@
       }
     }
 
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    }
+
     function fitTimerText() {
       const clock = document.getElementById('tvClock');
       const card = document.querySelector('.timer-card');
@@ -896,32 +1065,12 @@
         const scaleW = targetW / curW;
         const scaleH = targetH / curH;
         const finalSize = Math.floor(100 * Math.min(scaleW, scaleH));
-        clock.style.fontSize = Math.max(120, finalSize) + 'px';
-      }
-    }
-
-    function fitPinText() {
-      const pin = document.getElementById('tvCode');
-      const overlay = document.getElementById('tvPinOverlay');
-      if (!pin || !overlay || overlay.clientWidth === 0 || overlay.clientHeight === 0) return;
-      if (document.body.classList.contains('tv-linked')) return;
-
-      const targetW = overlay.clientWidth * 0.96;
-      const targetH = overlay.clientHeight * 0.90;
-
-      pin.style.fontSize = '100px';
-      const curW = pin.scrollWidth || pin.offsetWidth;
-      const curH = pin.scrollHeight || pin.offsetHeight;
-
-      if (curW > 0 && curH > 0) {
-        const scale = Math.min(targetW / curW, targetH / curH);
-        pin.style.fontSize = Math.floor(100 * scale) + 'px';
+        clock.style.fontSize = Math.max(90, finalSize) + 'px';
       }
     }
 
     function fitTvVisuals() {
       fitTimerText();
-      fitPinText();
     }
 
     window.addEventListener('resize', fitTvVisuals);
@@ -1066,6 +1215,7 @@
             broadcastState();
             updateDashboard();
             setTimeout(fitTimerText, 30);
+            setTimeout(fitTimerText, 180);
           } else if (data.type === 'cmd') {
             handleHostCommand(data.action, data.payload);
           }
