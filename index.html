@@ -401,7 +401,7 @@
       box-sizing: border-box;
     }
     
-    /* JUMBOTRON TIMER (FAST CSS RENDERING, NO SVG CPU LAG) */
+    /* JUMBOTRON TIMER */
     .timer-card {
       flex: 1;
       display: flex;
@@ -626,8 +626,8 @@
       height: 100dvh;
       max-height: 100dvh;
       width: 100%;
-      padding: 0.75rem 0.875rem calc(0.75rem + env(safe-area-inset-bottom));
-      gap: 0.75rem;
+      padding: 0.65rem 0.8rem calc(0.65rem + env(safe-area-inset-bottom));
+      gap: 0.55rem;
       overflow: hidden;
       box-sizing: border-box;
       background: radial-gradient(circle at 50% 0%, #131c31 0%, #070a12 65%);
@@ -639,14 +639,14 @@
       justify-content: space-between;
       background: linear-gradient(180deg, rgba(22, 30, 48, 0.96) 0%, rgba(14, 20, 33, 0.98) 100%);
       border: 1px solid var(--card-border);
-      border-radius: 1rem;
-      padding: 0.75rem 1rem;
+      border-radius: 0.95rem;
+      padding: 0.65rem 0.9rem;
       flex: 0 0 auto;
     }
     .remote-active-info {
       display: flex;
       flex-direction: column;
-      gap: 0.125rem;
+      gap: 0.1rem;
     }
     .remote-active-info .sub {
       font-size: 0.6875rem;
@@ -658,9 +658,9 @@
     .remote-active-info .main-line {
       display: flex;
       align-items: center;
-      gap: 0.625rem;
+      gap: 0.55rem;
       font-family: 'Freshman', 'Barlow Condensed', sans-serif;
-      font-size: 1.625rem;
+      font-size: 1.55rem;
       color: var(--cream);
       letter-spacing: 0.02em;
     }
@@ -669,28 +669,66 @@
       align-items: center;
       gap: 0.25rem;
       color: var(--gold);
-      font-size: 1.5rem;
+      font-size: 1.45rem;
     }
     .remote-top-clock {
       font-family: 'Freshman', 'Barlow Condensed', sans-serif;
-      font-size: 2.125rem;
+      font-size: 2rem;
       color: var(--accent);
       background: rgba(0,0,0,0.35);
-      padding: 0.25rem 0.875rem;
-      border-radius: 0.75rem;
+      padding: 0.2rem 0.8rem;
+      border-radius: 0.7rem;
       border: 1px solid var(--card-border);
       letter-spacing: 0.04em;
     }
 
-    .remote-advance-btn {
-      flex: 0 0 4.25rem;
-      width: 100%;
-      background: linear-gradient(135deg, var(--accent) 0%, #ffffff 220%);
-      color: #090d16;
-      border-radius: 1rem;
+    /* 1-Tap Sibling Selector Pills (Snake / Reverse / Interception) */
+    .gm-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.4rem;
+      flex: 0 0 auto;
+    }
+    .gm-pill {
+      background: #141c2e;
+      color: var(--muted);
+      border: 1px solid var(--card-border);
+      border-radius: 0.65rem;
+      padding: 0.48rem 0.25rem;
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 800;
-      font-size: 1.5rem;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gm-pill:active { transform: scale(0.97); }
+    .gm-pill.active {
+      background: var(--accent-soft);
+      color: var(--cream);
+      border-color: var(--accent);
+      box-shadow: 0 0 0.75rem var(--accent-glow);
+    }
+
+    /* Prev / Next Row */
+    .remote-nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1.65fr;
+      gap: 0.5rem;
+      flex: 0 0 3.4rem;
+    }
+    .remote-advance-btn {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, var(--accent) 0%, #ffffff 220%);
+      color: #090d16;
+      border-radius: 0.85rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 1.4rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       border: none;
@@ -698,25 +736,28 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0.4rem 1.4rem var(--accent-glow);
+      box-shadow: 0 0.35rem 1.2rem var(--accent-glow);
     }
     .remote-advance-btn:active { transform: scale(0.98); }
 
     .remote-card {
       background: linear-gradient(180deg, rgba(20, 28, 45, 0.96) 0%, rgba(13, 19, 32, 0.98) 100%);
       border: 1px solid var(--card-border);
-      border-radius: 1rem;
-      padding: 0.75rem 0.875rem;
+      border-radius: 0.95rem;
+      padding: 0.6rem 0.75rem;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 0.5rem;
-      flex: 1;
+      gap: 0.45rem;
+      flex: 1.3;
       min-height: 0;
+    }
+    .remote-card.compact {
+      flex: 0.85;
     }
     .remote-card-label {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 0.8125rem;
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
@@ -726,12 +767,13 @@
 
     .btn-row {
       display: grid;
-      gap: 0.5rem;
+      gap: 0.45rem;
       flex: 1;
       min-height: 0;
     }
     .btn-row.cols-2 { grid-template-columns: 1fr 1fr; }
     .btn-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .btn-row.cols-4 { grid-template-columns: repeat(4, 1fr); }
 
     button.btn-ctrl {
       width: 100%;
@@ -739,17 +781,17 @@
       background: #1a2438;
       color: var(--cream);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 0.75rem;
+      border-radius: 0.7rem;
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 700;
-      font-size: 1.1875rem;
+      font-size: 1.15rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.375rem;
+      gap: 0.35rem;
     }
     button.btn-ctrl:active { transform: scale(0.97); background: #23304a; }
 
@@ -767,10 +809,21 @@
     }
     button.btn-pause:active { background: #991b1b; }
 
+    button.btn-coin-add {
+      background: rgba(240, 194, 67, 0.12);
+      border-color: rgba(240, 194, 67, 0.32);
+      color: #fde68a;
+    }
+    button.btn-coin-sub {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.32);
+      color: #fecaca;
+    }
+
     button.btn-sound {
       background: #141c2e;
       border-color: rgba(255, 255, 255, 0.1);
-      font-size: 1.0625rem;
+      font-size: 1.05rem;
     }
     button.btn-sound:active { background: #1f2b45; }
   </style>
@@ -846,7 +899,7 @@
     <div class="tv-grid">
       <div class="left">
         <div class="timer-card">
-          <div id="tvClock" class="timer-clock">00:45</div>
+          <div id="tvClock" class="timer-clock">00:30</div>
         </div>
         <div class="active-player-banner">
           <span class="label">On The Clock</span>
@@ -873,10 +926,17 @@
           <span id="cmdCoinWrap" class="remote-coin-pill"></span>
         </div>
       </div>
-      <div id="cmdClock" class="remote-top-clock">00:45</div>
+      <div id="cmdClock" class="remote-top-clock">00:30</div>
     </div>
 
-    <button class="remote-advance-btn" onclick="sendCmd('next_player')">Next Sibling ➔</button>
+    <!-- Direct 1-Tap Sibling Selector -->
+    <div id="cmdGmPills" class="gm-pills"></div>
+
+    <!-- Prev / Next Navigation (supports Snake Draft & Oh no! Reverse!) -->
+    <div class="remote-nav-row">
+      <button class="btn-ctrl" style="font-size:1.2rem;" onclick="sendCmd('prev_player')">◀ Prev</button>
+      <button class="remote-advance-btn" onclick="sendCmd('next_player')">Next Sibling ➔</button>
+    </div>
 
     <div class="remote-card">
       <span class="remote-card-label">Draft Timer Controls</span>
@@ -885,17 +945,19 @@
         <button class="btn-ctrl btn-pause" onclick="sendCmd('pause')">⏸ Pause</button>
       </div>
       <div class="btn-row cols-3">
-        <button class="btn-ctrl" onclick="sendCmd('set_time', 45)">45s</button>
-        <button class="btn-ctrl" onclick="sendCmd('set_time', 20)">20s</button>
+        <button class="btn-ctrl" onclick="sendCmd('set_time', 30)">30s</button>
+        <button class="btn-ctrl" onclick="sendCmd('set_time', 15)">15s</button>
         <button class="btn-ctrl" onclick="sendCmd('set_time', 60)">60s</button>
       </div>
     </div>
 
-    <div class="remote-card">
-      <span class="remote-card-label">Coin Bank</span>
-      <div class="btn-row cols-2">
-        <button class="btn-ctrl" onclick="sendCmd('adjust_coins', 1)">+1 Coin</button>
-        <button class="btn-ctrl" onclick="sendCmd('adjust_coins', -1)">-1 Coin</button>
+    <div class="remote-card compact">
+      <span class="remote-card-label">Coin Bank (0-Coin Floor Protected)</span>
+      <div class="btn-row cols-4">
+        <button class="btn-ctrl btn-coin-add" onclick="sendCmd('adjust_coins', 1)">+1</button>
+        <button class="btn-ctrl btn-coin-add" onclick="sendCmd('adjust_coins', 2)">+2</button>
+        <button class="btn-ctrl btn-coin-sub" onclick="sendCmd('adjust_coins', -1)">-1</button>
+        <button class="btn-ctrl btn-coin-sub" onclick="sendCmd('adjust_coins', -2)">-2</button>
       </div>
     </div>
 
@@ -914,6 +976,7 @@
 
   <script>
     const COIN_IMAGE = 'coin.png';
+    const DEFAULT_TURN_TIME = 30; // Change to 45 if you prefer a 45s/20s/60s clock
 
     const availableColors = [
       { name: 'gold', hex: '#f0c243' },
@@ -933,7 +996,7 @@
     ];
 
     let state = {
-      time: 45,
+      time: DEFAULT_TURN_TIME,
       running: false,
       hasBegun: false,
       endTime: null,
@@ -1271,13 +1334,29 @@
 
       } else if (action === 'next_player') {
         state.activeIdx = (state.activeIdx + 1) % state.players.length;
-        state.time = 45;
+        state.time = DEFAULT_TURN_TIME;
         state.running = false;
         state.endTime = null;
         clearInterval(hostTimerId);
 
+      } else if (action === 'prev_player') {
+        state.activeIdx = (state.activeIdx - 1 + state.players.length) % state.players.length;
+        state.time = DEFAULT_TURN_TIME;
+        state.running = false;
+        state.endTime = null;
+        clearInterval(hostTimerId);
+
+      } else if (action === 'set_player') {
+        if (typeof payload === 'number' && payload >= 0 && payload < state.players.length) {
+          state.activeIdx = payload;
+          state.time = DEFAULT_TURN_TIME;
+          state.running = false;
+          state.endTime = null;
+          clearInterval(hostTimerId);
+        }
+
       } else if (action === 'adjust_coins') {
-        state.players[state.activeIdx].coins += payload;
+        state.players[state.activeIdx].coins = Math.max(0, state.players[state.activeIdx].coins + payload);
 
       } else if (action === 'play_sound') {
         playSoundLocally(payload);
@@ -1493,6 +1572,28 @@
       const cmdCoinVal = document.getElementById('cmdCoinVal');
       if (cmdCoinVal && cmdCoinVal.textContent !== String(active.coins)) {
         cmdCoinVal.textContent = active.coins;
+      }
+
+      // Render / sync 1-tap sibling pills on phone remote
+      const pills = document.getElementById('cmdGmPills');
+      if (pills) {
+        pills.style.gridTemplateColumns = `repeat(${Math.min(4, state.players.length)}, 1fr)`;
+        if (pills.children.length !== state.players.length) {
+          pills.innerHTML = '';
+          state.players.forEach((p, i) => {
+            const b = document.createElement('button');
+            b.className = 'gm-pill';
+            b.onclick = () => sendCmd('set_player', i);
+            pills.appendChild(b);
+          });
+        }
+        state.players.forEach((p, i) => {
+          const b = pills.children[i];
+          if (b) {
+            b.textContent = p.name;
+            b.classList.toggle('active', i === state.activeIdx);
+          }
+        });
       }
 
       const st = document.getElementById('tvStandings');
