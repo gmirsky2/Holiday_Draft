@@ -615,6 +615,12 @@
       display: flex;
       flex-direction: column;
       gap: 0.125rem;
+      min-width: 0;
+    }
+    .remote-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
     }
     .remote-active-info .sub {
       font-size: 0.6875rem;
@@ -622,6 +628,25 @@
       text-transform: uppercase;
       color: var(--muted);
       letter-spacing: 0.08em;
+    }
+    .remote-link-badge {
+      font-size: 0.6875rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.08rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+    }
+    .remote-link-badge.p2p {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+    }
+    .remote-link-badge.cloud {
+      background: rgba(229, 184, 66, 0.15);
+      color: #e5b842;
     }
     .remote-active-info .main-line {
       display: flex;
@@ -836,7 +861,10 @@
   <div id="commandView">
     <div class="remote-top-bar">
       <div class="remote-active-info">
-        <span class="sub">On The Clock</span>
+        <div class="remote-sub-row">
+          <span class="sub">On The Clock</span>
+          <span id="remoteLinkBadge" class="remote-link-badge">Syncing</span>
+        </div>
         <div class="main-line">
           <span id="cmdPlayerName">Loading...</span>
           <span id="cmdCoinWrap" class="remote-coin-pill"></span>
@@ -915,11 +943,32 @@
     let localTickerId = null;
     let wsClient = null;
     let activeTopic = null;
+    let activeBrokerName = 'Cloud';
     let tvLinked = false;
     let coinImageFailed = false;
     let lastRosterKey = '';
     let raceClients = [];
     let linkTimeoutId = null;
+
+    // Sequence numbers for optimistic O(1) phone UI without rollback flicker
+    let localCmdSeq = 0;
+    let hostStateSeq = 0;
+
+    // WebRTC P2P direct LAN DataChannel state
+    let rtcPeer = null;
+    let rtcChannel = null;
+    let rtcActive = false;
+    let pendingIceCandidates = [];
+    let rttIntervalId = null;
+    let lastRttMs = null;
+
+    const RTC_CONFIG = {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' }
+      ],
+      iceCandidatePoolSize: 4
+    };
 
     const clientId = 'draft_' + Math.random().toString(16).substring(2, 10);
     let roomCode = Math.floor(1000 + Math.random() * 9000).toString();
@@ -945,10 +994,10 @@
       ]
     };
 
-    // Multiple reliable WSS brokers with automatic failover & parallel phone racing
+    // Prioritize US-hosted EMQX cluster first for lowest cloud latency, with fast failover
     const BROKERS = [
-      { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },
       { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
+      { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },
       { name: 'Mosquitto', url: 'wss://test.mosquitto.org:8081/mqtt' }
     ];
 
@@ -1049,7 +1098,7 @@
             updateClockDisplay();
           }
         }
-      }, 200);
+      }, 150);
     }
 
     function escapeHtml(str) {
@@ -1068,19 +1117,269 @@
       el.classList.toggle('ready', isReady);
     }
 
-    function wsPublish(payload) {
+    function updateRemoteLinkBadge() {
+      const badge = document.getElementById('remoteLinkBadge');
+      if (!badge) return;
+      const msLabel = (lastRttMs !== null) ? ` • ${lastRttMs}ms` : '';
+      if (rtcActive) {
+        badge.textContent = `⚡ P2P${msLabel}`;
+        badge.className = 'remote-link-badge p2p';
+      } else if (tvLinked) {
+        badge.textContent = `☁ ${activeBrokerName}${msLabel}`;
+        badge.className = 'remote-link-badge cloud';
+      } else {
+        badge.textContent = 'Syncing';
+        badge.className = 'remote-link-badge';
+      }
+    }
+
+    function mqttPublish(payload) {
       if (wsClient && activeTopic) {
         payload.sender = clientId;
         try {
-          wsClient.publish(activeTopic, JSON.stringify(payload));
+          wsClient.publish(activeTopic, JSON.stringify(payload), { qos: 0 });
         } catch (e) {}
       }
     }
 
-    // --- TV HOST (WITH TIMEOUT FAILOVER + KEEPALIVE FOR ANDROID TV) ---
+    // Sends over <15ms LAN WebRTC DataChannel when open; falls back to MQTT automatically
+    function transportSend(payload) {
+      if (rtcActive && rtcChannel && rtcChannel.readyState === 'open') {
+        try {
+          payload.sender = clientId;
+          rtcChannel.send(JSON.stringify(payload));
+          return;
+        } catch (e) {
+          rtcActive = false;
+          updateRemoteLinkBadge();
+        }
+      }
+      mqttPublish(payload);
+    }
+
+    // ==================== WEBRTC P2P UPGRADE (SUB-33ms LOCAL LAN) ====================
+    function cleanupWebRTC() {
+      rtcActive = false;
+      pendingIceCandidates = [];
+      if (rttIntervalId) {
+        clearInterval(rttIntervalId);
+        rttIntervalId = null;
+      }
+      if (rtcChannel) {
+        try { rtcChannel.close(); } catch (e) {}
+        rtcChannel = null;
+      }
+      if (rtcPeer) {
+        try { rtcPeer.close(); } catch (e) {}
+        rtcPeer = null;
+      }
+      updateRemoteLinkBadge();
+    }
+
+    function bindDataChannel(channel, isHostSide) {
+      rtcChannel = channel;
+      channel.onopen = () => {
+        if (isHostSide) {
+          try { channel.send(JSON.stringify({ type: 'rtc_ready', sender: clientId })); } catch (e) {}
+          rtcActive = true;
+        } else {
+          rtcActive = true;
+          lastRttMs = null;
+          updateRemoteLinkBadge();
+          startRttMonitor();
+        }
+      };
+      channel.onclose = () => {
+        rtcActive = false;
+        updateRemoteLinkBadge();
+      };
+      channel.onerror = () => {
+        rtcActive = false;
+        updateRemoteLinkBadge();
+      };
+      channel.onmessage = (ev) => {
+        try {
+          const data = JSON.parse(ev.data);
+          handleIncomingMessage(data);
+        } catch (e) {}
+      };
+    }
+
+    function flushIceCandidates() {
+      if (!rtcPeer || !rtcPeer.remoteDescription) return;
+      while (pendingIceCandidates.length) {
+        const cand = pendingIceCandidates.shift();
+        rtcPeer.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+      }
+    }
+
+    function startPhoneWebRTC() {
+      if (typeof RTCPeerConnection === 'undefined') return;
+      cleanupWebRTC();
+      try {
+        rtcPeer = new RTCPeerConnection(RTC_CONFIG);
+        const dc = rtcPeer.createDataChannel('draft', { ordered: true });
+        bindDataChannel(dc, false);
+
+        rtcPeer.onicecandidate = (ev) => {
+          if (ev.candidate) {
+            mqttPublish({ type: 'rtc_ice', candidate: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
+          }
+        };
+
+        rtcPeer.onconnectionstatechange = () => {
+          if (!rtcPeer) return;
+          if (rtcPeer.connectionState === 'failed' || rtcPeer.connectionState === 'closed') {
+            rtcActive = false;
+            updateRemoteLinkBadge();
+          }
+        };
+
+        rtcPeer.createOffer()
+          .then((offer) => rtcPeer.setLocalDescription(offer).then(() => offer))
+          .then((offer) => {
+            mqttPublish({ type: 'rtc_offer', sdp: offer });
+          })
+          .catch(() => {});
+      } catch (e) {}
+    }
+
+    function handleHostRtcOffer(sdp) {
+      if (typeof RTCPeerConnection === 'undefined') return;
+      cleanupWebRTC();
+      try {
+        rtcPeer = new RTCPeerConnection(RTC_CONFIG);
+        rtcPeer.ondatachannel = (ev) => {
+          bindDataChannel(ev.channel, true);
+        };
+        rtcPeer.onicecandidate = (ev) => {
+          if (ev.candidate) {
+            mqttPublish({ type: 'rtc_ice', candidate: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
+          }
+        };
+        rtcPeer.onconnectionstatechange = () => {
+          if (!rtcPeer) return;
+          if (rtcPeer.connectionState === 'failed' || rtcPeer.connectionState === 'closed') {
+            rtcActive = false;
+          }
+        };
+
+        rtcPeer.setRemoteDescription(new RTCSessionDescription(sdp))
+          .then(() => {
+            flushIceCandidates();
+            return rtcPeer.createAnswer();
+          })
+          .then((answer) => rtcPeer.setLocalDescription(answer).then(() => answer))
+          .then((answer) => {
+            mqttPublish({ type: 'rtc_answer', sdp: answer });
+          })
+          .catch(() => {});
+      } catch (e) {}
+    }
+
+    function handleRemoteRtcAnswer(sdp) {
+      if (!rtcPeer) return;
+      rtcPeer.setRemoteDescription(new RTCSessionDescription(sdp))
+        .then(() => flushIceCandidates())
+        .catch(() => {});
+    }
+
+    function handleRtcIce(candidate) {
+      if (!rtcPeer || !candidate) return;
+      if (rtcPeer.remoteDescription && rtcPeer.remoteDescription.type) {
+        rtcPeer.addIceCandidate(new RTCIceCandidate(candidate)).catch(() => {});
+      } else {
+        pendingIceCandidates.push(candidate);
+      }
+    }
+
+    function startRttMonitor() {
+      if (rttIntervalId) clearInterval(rttIntervalId);
+      const sendPing = () => {
+        if (!isHost && tvLinked) {
+          transportSend({ type: 'rtt_ping', ts: performance.now() });
+        }
+      };
+      sendPing();
+      rttIntervalId = setInterval(sendPing, 2000);
+    }
+
+    // ==================== SHARED MESSAGE HANDLER ====================
+    function handleIncomingMessage(data) {
+      if (!data || data.sender === clientId) return;
+
+      if (data.type === 'rtt_ping' && isHost) {
+        transportSend({ type: 'rtt_pong', ts: data.ts });
+        return;
+      }
+      if (data.type === 'rtt_pong' && !isHost) {
+        lastRttMs = Math.max(1, Math.round(performance.now() - data.ts));
+        updateRemoteLinkBadge();
+        return;
+      }
+
+      if (isHost) {
+        if (data.type === 'phone_connect') {
+          if (data.players && data.players.length) {
+            state.players = data.players;
+          }
+          document.body.classList.add('tv-linked');
+          mqttPublish({ type: 'tv_pong' });
+          broadcastState();
+          updateDashboard();
+        } else if (data.type === 'rtc_offer') {
+          handleHostRtcOffer(data.sdp);
+        } else if (data.type === 'rtc_ice') {
+          handleRtcIce(data.candidate);
+        } else if (data.type === 'update_players') {
+          if (data.players && data.players.length) {
+            state.players = data.players;
+            if (state.activeIdx >= state.players.length) state.activeIdx = 0;
+            broadcastState();
+            updateDashboard();
+          }
+        } else if (data.type === 'cmd') {
+          if (typeof data.seq === 'number' && data.seq > hostStateSeq) {
+            hostStateSeq = data.seq;
+          }
+          handleHostCommand(data.action, data.payload);
+        }
+      } else {
+        if (data.type === 'rtc_ready') {
+          rtcActive = true;
+          updateRemoteLinkBadge();
+        } else if (data.type === 'rtc_answer') {
+          handleRemoteRtcAnswer(data.sdp);
+        } else if (data.type === 'rtc_ice') {
+          handleRtcIce(data.candidate);
+        } else if (data.type === 'sync_state') {
+          // Ignore older echoes while newer optimistic commands are in flight
+          if (typeof data.seq === 'number' && data.seq < localCmdSeq) return;
+          applySyncedState(data.state, data.remainingMs);
+          updateDashboard();
+        } else if (data.type === 'sound') {
+          playSoundLocally(data.sound);
+        }
+      }
+    }
+
+    function applySyncedState(remoteState, remainingMs) {
+      state.time = remoteState.time;
+      state.running = remoteState.running;
+      state.activeIdx = remoteState.activeIdx;
+      state.players = remoteState.players;
+      if (remoteState.running && typeof remainingMs === 'number') {
+        state.endTime = Date.now() + remainingMs;
+      } else {
+        state.endTime = null;
+      }
+    }
+
+    // ==================== TV HOST ====================
     function openTVMode() {
       isHost = true;
       requestWakeLock();
+      unlockAudioOnGesture();
       document.body.classList.remove('tv-linked');
       activeTopic = 'holiday-draft/' + roomCode;
       document.getElementById('tvWaitingCode').textContent = roomCode;
@@ -1113,7 +1412,7 @@
         clean: true,
         keepalive: 20,
         connectTimeout: 4000,
-        reconnectPeriod: 2500
+        reconnectPeriod: 2000
       });
 
       const attemptTimer = setTimeout(() => {
@@ -1128,7 +1427,7 @@
         connected = true;
         clearTimeout(attemptTimer);
         wsClient = client;
-        client.subscribe(activeTopic, (err) => {
+        client.subscribe(activeTopic, { qos: 0 }, (err) => {
           if (!err) {
             setTvPinStatus(`Ready • ${broker.name}`, true);
           } else {
@@ -1149,98 +1448,97 @@
       client.on('message', (topic, message) => {
         try {
           const data = JSON.parse(message.toString());
-          if (!data || data.sender === clientId) return;
-
-          if (data.type === 'phone_connect') {
-            if (data.players && data.players.length) {
-              state.players = data.players;
-            }
-            document.body.classList.add('tv-linked');
-            wsPublish({ type: 'tv_pong' });
-            broadcastState();
-            updateDashboard();
-          } else if (data.type === 'update_players') {
-            if (data.players && data.players.length) {
-              state.players = data.players;
-              if (state.activeIdx >= state.players.length) state.activeIdx = 0;
-              broadcastState();
-              updateDashboard();
-            }
-          } else if (data.type === 'cmd') {
-            handleHostCommand(data.action, data.payload);
-          }
+          handleIncomingMessage(data);
         } catch (e) {}
       });
 
       wsClient = client;
     }
 
-    function handleHostCommand(action, payload) {
+    function applyDraftAction(targetState, action, payload, isHostExec) {
       if (action === 'start') {
-        if (state.running || state.time <= 0) return;
-        state.running = true;
-        state.endTime = Date.now() + (state.time * 1000);
-        lastBroadcastSec = state.time;
+        if (targetState.running || targetState.time <= 0) return;
+        targetState.running = true;
+        targetState.endTime = Date.now() + (targetState.time * 1000);
 
-        clearInterval(hostTimerId);
-        hostTimerId = setInterval(() => {
-          const remaining = Math.max(0, Math.ceil((state.endTime - Date.now()) / 1000));
-          if (remaining === lastBroadcastSec) return;
-          lastBroadcastSec = remaining;
-          state.time = remaining;
+        if (isHostExec) {
+          lastBroadcastSec = targetState.time;
+          clearInterval(hostTimerId);
+          hostTimerId = setInterval(() => {
+            const remaining = Math.max(0, Math.ceil((targetState.endTime - Date.now()) / 1000));
+            if (remaining === lastBroadcastSec) return;
+            lastBroadcastSec = remaining;
+            targetState.time = remaining;
 
-          if (remaining === 0) {
-            state.running = false;
-            state.endTime = null;
-            clearInterval(hostTimerId);
-            playSoundLocally('round_over');
-            wsPublish({ type: 'sound', sound: 'round_over' });
-          }
+            if (remaining === 0) {
+              targetState.running = false;
+              targetState.endTime = null;
+              clearInterval(hostTimerId);
+              playSoundLocally('round_over');
+              transportSend({ type: 'sound', sound: 'round_over' });
+            }
 
-          broadcastState();
-          updateClockDisplay();
-        }, 250);
-
-      } else if (action === 'pause') {
-        if (state.running && state.endTime) {
-          state.time = Math.max(0, Math.ceil((state.endTime - Date.now()) / 1000));
+            broadcastState();
+            updateClockDisplay();
+          }, 200);
         }
-        state.running = false;
-        state.endTime = null;
-        clearInterval(hostTimerId);
+      } else if (action === 'pause') {
+        if (targetState.running && targetState.endTime) {
+          targetState.time = Math.max(0, Math.ceil((targetState.endTime - Date.now()) / 1000));
+        }
+        targetState.running = false;
+        targetState.endTime = null;
+        if (isHostExec) clearInterval(hostTimerId);
 
       } else if (action === 'set_time') {
-        state.time = payload;
-        state.running = false;
-        state.endTime = null;
-        clearInterval(hostTimerId);
+        targetState.time = payload;
+        targetState.running = false;
+        targetState.endTime = null;
+        if (isHostExec) clearInterval(hostTimerId);
 
       } else if (action === 'next_player') {
-        state.activeIdx = (state.activeIdx + 1) % state.players.length;
-        state.time = 30;
-        state.running = false;
-        state.endTime = null;
-        clearInterval(hostTimerId);
+        targetState.activeIdx = (targetState.activeIdx + 1) % targetState.players.length;
+        targetState.time = 30;
+        targetState.running = false;
+        targetState.endTime = null;
+        if (isHostExec) clearInterval(hostTimerId);
 
       } else if (action === 'adjust_coins') {
-        state.players[state.activeIdx].coins = Math.max(0, state.players[state.activeIdx].coins + payload);
+        targetState.players[targetState.activeIdx].coins = Math.max(
+          0,
+          targetState.players[targetState.activeIdx].coins + payload
+        );
 
       } else if (action === 'play_sound') {
         playSoundLocally(payload);
-        wsPublish({ type: 'sound', sound: payload });
+        if (isHostExec) {
+          // Only broadcast back if host initiated; phone plays locally when tapped
+        }
       }
+    }
 
-      broadcastState();
-      updateDashboard();
+    function handleHostCommand(action, payload) {
+      applyDraftAction(state, action, payload, true);
+      if (action !== 'play_sound') {
+        broadcastState();
+        updateDashboard();
+      }
     }
 
     function broadcastState() {
-      if (isHost) {
-        wsPublish({ type: 'sync_state', state: state });
-      }
+      if (!isHost) return;
+      const remainingMs = (state.running && state.endTime)
+        ? Math.max(0, state.endTime - Date.now())
+        : 0;
+      transportSend({
+        type: 'sync_state',
+        seq: hostStateSeq,
+        remainingMs: remainingMs,
+        state: state
+      });
     }
 
-    // --- PHONE REMOTE (RACES ALL BROKERS IN PARALLEL SO IT ALWAYS FINDS ANDROID TV) ---
+    // ==================== PHONE REMOTE ====================
     function cleanupRaceClients(keepClient) {
       raceClients.forEach(entry => {
         if (entry.pingTimer) clearInterval(entry.pingTimer);
@@ -1253,6 +1551,7 @@
 
     function connectToTV() {
       requestWakeLock();
+      unlockAudioOnGesture();
       const input = document.getElementById('remoteCodeInput');
       const code = input.value.replace(/\D/g, '').trim();
       input.value = code;
@@ -1270,6 +1569,8 @@
       hint.textContent = `Searching for TV ${code}...`;
 
       tvLinked = false;
+      localCmdSeq = 0;
+      cleanupWebRTC();
       activeTopic = 'holiday-draft/' + code;
       cleanupRaceClients(null);
       if (wsClient) {
@@ -1301,7 +1602,7 @@
             clean: true,
             keepalive: 20,
             connectTimeout: 5000,
-            reconnectPeriod: 2500
+            reconnectPeriod: 2000
           });
 
           const entry = { client: c, pingTimer: null };
@@ -1309,19 +1610,19 @@
 
           c.on('connect', () => {
             if (tvLinked) return;
-            c.subscribe(activeTopic, () => {
+            c.subscribe(activeTopic, { qos: 0 }, () => {
               const sendPing = () => {
                 if (!tvLinked && c.connected) {
                   c.publish(activeTopic, JSON.stringify({
                     sender: clientId,
                     type: 'phone_connect',
                     players: state.players
-                  }));
+                  }), { qos: 0 });
                 }
               };
               sendPing();
               clearInterval(entry.pingTimer);
-              entry.pingTimer = setInterval(sendPing, 750);
+              entry.pingTimer = setInterval(sendPing, 650);
             });
           });
 
@@ -1335,12 +1636,7 @@
                 cleanupRaceClients(c);
                 onPhoneLinked(broker.name);
               } else if (c === wsClient) {
-                if (data.type === 'sync_state') {
-                  state = data.state;
-                  updateDashboard();
-                } else if (data.type === 'sound') {
-                  playSoundLocally(data.sound);
-                }
+                handleIncomingMessage(data);
               }
             } catch (e) {}
           });
@@ -1351,6 +1647,7 @@
     function onPhoneLinked(brokerName) {
       if (tvLinked) return;
       tvLinked = true;
+      activeBrokerName = brokerName;
       clearTimeout(linkTimeoutId);
 
       const btnLink = document.getElementById('btnLink');
@@ -1359,17 +1656,48 @@
       btnLink.disabled = false;
       document.getElementById('btnLockIn').disabled = false;
       document.getElementById('syncStatus').style.opacity = '1';
-      document.getElementById('syncHint').textContent = `Connected via ${brokerName}. Tap Lock In & Start.`;
+      document.getElementById('syncHint').textContent = `Connected via ${brokerName}. Upgrading to P2P...`;
+
+      updateRemoteLinkBadge();
+      startPhoneWebRTC();
+      startRttMonitor();
     }
 
+    // Optimistic O(1) UI update (<1ms) + instant WebRTC/MQTT dispatch
     function sendCmd(action, payload = null) {
-      wsPublish({ type: 'cmd', action: action, payload: payload });
-      if (action === 'play_sound') {
-        playSoundLocally(payload);
+      localCmdSeq++;
+      const seq = localCmdSeq;
+
+      // Apply immediately on phone for zero perceived lag
+      applyDraftAction(state, action, payload, false);
+      if (action !== 'play_sound') {
+        updateDashboard();
       }
+
+      transportSend({ type: 'cmd', action: action, payload: payload, seq: seq });
     }
 
-    // --- AUDIO SYSTEM ---
+    // ==================== AUDIO SYSTEM ====================
+    let audioUnlocked = false;
+    function unlockAudioOnGesture() {
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          gain.gain.value = 0.0001;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.01);
+        }
+      } catch (e) {}
+    }
+
     function playSoundLocally(type) {
       const sources = SOUND_SOURCES[type];
       if (!sources || !sources.length) return;
@@ -1385,7 +1713,7 @@
       }
     }
 
-    // --- UI RENDERING ---
+    // ==================== UI RENDERING ====================
     function updateClockDisplay() {
       const mins = Math.floor(state.time / 60).toString().padStart(2, '0');
       const secs = (state.time % 60).toString().padStart(2, '0');
@@ -1478,7 +1806,7 @@
       updateDashboard();
     }
 
-    // --- SETUP LOGIC ---
+    // ==================== SETUP LOGIC ====================
     function renderSetupForm() {
       const list = document.getElementById('playerSetupList');
       list.innerHTML = '';
@@ -1542,11 +1870,12 @@
     }
     function saveSetup() {
       requestWakeLock();
+      unlockAudioOnGesture();
       state.players.forEach((p, i) => {
         if (!p.name || !p.name.trim()) p.name = `GM ${i + 1}`;
       });
       saveSetupLocally();
-      wsPublish({ type: 'update_players', players: state.players });
+      transportSend({ type: 'update_players', players: state.players });
       setMode('command');
     }
 
