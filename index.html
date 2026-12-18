@@ -27,29 +27,20 @@
       --cream: #f8fafc;
       --muted: #94a3b8;
       --accent: var(--gold);
-      --accent-glow: rgba(229, 184, 66, 0.25);
-      --accent-soft: rgba(229, 184, 66, 0.12);
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      background: var(--bg);
+      --accent-glow: rgba(229, 184, 66, 0.35);
+      --accent-soft: rgba(229, 184, 66, 0.14);
     }
 
     html { font-size: 100%; }
-    html.is-tv { font-size: min(1.15vw, 1.9vh); }
+    html.is-tv { font-size: clamp(12px, min(0.85vw, 1.5vh), 34px); }
 
-    body[data-accent="gold"]   { --accent: #e5b842; --accent-glow: rgba(229, 184, 66, 0.32); --accent-soft: rgba(229, 184, 66, 0.14); }
-    body[data-accent="red"]    { --accent: #f43f5e; --accent-glow: rgba(244, 63, 94, 0.32);  --accent-soft: rgba(244, 63, 94, 0.14); }
-    body[data-accent="blue"]   { --accent: #38bdf8; --accent-glow: rgba(56, 189, 248, 0.32); --accent-soft: rgba(56, 189, 248, 0.14); }
-    body[data-accent="green"]  { --accent: #34d399; --accent-glow: rgba(52, 211, 153, 0.32); --accent-soft: rgba(52, 211, 153, 0.14); }
-    body[data-accent="orange"] { --accent: #fb923c; --accent-glow: rgba(251, 146, 60, 0.32); --accent-soft: rgba(251, 146, 60, 0.14); }
-    body[data-accent="purple"] { --accent: #a855f7; --accent-glow: rgba(168, 85, 247, 0.32); --accent-soft: rgba(168, 85, 247, 0.14); }
-    body[data-accent="pink"]   { --accent: #f472b6; --accent-glow: rgba(244, 114, 182, 0.32); --accent-soft: rgba(244, 114, 182, 0.14); }
+    body[data-accent="gold"]   { --accent: #e5b842; --accent-glow: rgba(229, 184, 66, 0.35); --accent-soft: rgba(229, 184, 66, 0.14); }
+    body[data-accent="red"]    { --accent: #f43f5e; --accent-glow: rgba(244, 63, 94, 0.35);  --accent-soft: rgba(244, 63, 94, 0.14); }
+    body[data-accent="blue"]   { --accent: #38bdf8; --accent-glow: rgba(56, 189, 248, 0.35); --accent-soft: rgba(56, 189, 248, 0.14); }
+    body[data-accent="green"]  { --accent: #34d399; --accent-glow: rgba(52, 211, 153, 0.35); --accent-soft: rgba(52, 211, 153, 0.14); }
+    body[data-accent="orange"] { --accent: #fb923c; --accent-glow: rgba(251, 146, 60, 0.35); --accent-soft: rgba(251, 146, 60, 0.14); }
+    body[data-accent="purple"] { --accent: #a855f7; --accent-glow: rgba(168, 85, 247, 0.35); --accent-soft: rgba(168, 85, 247, 0.14); }
+    body[data-accent="pink"]   { --accent: #f472b6; --accent-glow: rgba(244, 114, 182, 0.35); --accent-soft: rgba(244, 114, 182, 0.14); }
 
     * { 
       box-sizing: border-box; 
@@ -60,9 +51,9 @@
     }
 
     body {
+      background: var(--bg);
       color: var(--cream);
       font-family: 'Barlow', sans-serif;
-      min-height: 100vh;
       min-height: 100dvh;
       overflow-x: hidden;
     }
@@ -76,7 +67,6 @@
       grid-template-columns: 1.55fr 1fr;
       grid-template-rows: auto auto 1fr;
       gap: 1rem;
-      height: 100vh;
       height: 100dvh;
       width: 100%;
       padding: 1.25rem;
@@ -155,7 +145,6 @@
       body.mode-setup #setupView {
         display: flex;
         flex-direction: column;
-        height: 100vh;
         height: 100dvh;
         padding: 0.875rem;
         gap: 0.75rem;
@@ -252,206 +241,127 @@
       cursor: not-allowed;
     }
 
-    /* ==================== 100% ADAPTIVE TV DASHBOARD ==================== */
-    body.mode-tv {
-      width: 100vw !important;
-      height: 100vh !important;
-      height: 100dvh !important;
-      max-height: 100vh !important;
-      overflow: hidden !important;
-    }
-
+    /* ==================== TV DASHBOARD VIEW ==================== */
     body.mode-tv #tvView {
-      display: block !important;
-      width: 100% !important;
-      height: 100% !important;
-      padding: 1.5rem 1.8rem !important;
-      box-sizing: border-box !important;
-      overflow: hidden !important;
-      position: relative;
+      display: block;
+      height: 100dvh;
+      padding: 1.5rem;
+      overflow: hidden;
     }
-
-    /* FULL-SCREEN WAITING SCREEN (SHOWN BEFORE PHONE CONNECTS) */
-    #tvWaitingScreen {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 100%;
-      text-align: center;
-      gap: 1.5rem;
-      background: radial-gradient(circle at center, #151e2e 0%, #080b12 100%);
-      border: 0.25rem solid var(--accent);
-      border-radius: 2rem;
-      padding: 2rem;
-      box-sizing: border-box;
-      box-shadow: inset 0 0 4rem rgba(0,0,0,0.8);
-      position: relative;
-    }
-    body.tv-linked #tvWaitingScreen {
-      display: none !important;
-    }
-
-    .tv-waiting-title {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 2.2rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--gold);
-      letter-spacing: 0.16em;
-    }
-    .tv-waiting-subtitle {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 3.4rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--cream);
-      letter-spacing: 0.04em;
-      margin-top: -0.6rem;
-    }
-    .tv-pin-display-card {
-      background: rgba(255, 255, 255, 0.04);
-      border: 0.3rem solid var(--accent);
-      border-radius: 2rem;
-      padding: 1.4rem 4.5rem;
-      box-shadow: 0 0 3.5rem var(--accent-glow), inset 0 0 2rem rgba(0,0,0,0.5);
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .tv-pin-label {
-      font-size: 1.15rem;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--muted);
-      letter-spacing: 0.18em;
-      margin-bottom: 0.3rem;
-    }
-    .tv-waiting-code-digits {
-      font-family: 'Freshman', 'Barlow Condensed', sans-serif;
-      font-size: 8rem;
-      color: #ffffff;
-      letter-spacing: 0.18em;
-      text-indent: 0.18em;
-      line-height: 1;
-      text-shadow: 0 0 2.5rem var(--accent-glow);
-    }
-    .tv-waiting-instructions {
-      font-size: 1.5rem;
-      color: var(--cream);
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-    }
-    .tv-pin-status {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.1);
-      padding: 0.4rem 1.2rem;
-      border-radius: 999px;
-    }
-    .tv-pin-status.ready {
-      color: var(--green);
-      border-color: rgba(16, 185, 129, 0.35);
-      background: rgba(16, 185, 129, 0.1);
-    }
-
-    /* THE DRAFT BOARD (HIDDEN UNTIL PHONE CONNECTS) */
     .tv-grid {
-      display: grid !important;
-      grid-template-columns: 1.18fr 1fr !important;
-      gap: 1.6rem !important;
-      width: 100% !important;
-      height: 100% !important;
-      align-items: stretch !important;
-      box-sizing: border-box !important;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 2rem;
+      height: 100%;
+      align-items: stretch;
     }
-    body:not(.tv-linked) .tv-grid {
-      display: none !important;
-    }
-
     .tv-grid .left {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 1.4rem;
-      height: 100%;
+      gap: 1.25rem;
       min-height: 0;
-      box-sizing: border-box;
     }
-    
-    /* ADAPTIVE JUMBOTRON TIMER */
+
+    /* FULL-SCREEN PIN OVERLAY (90% black / 10% transparent until connected) */
+    .tv-pin-overlay {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.90);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1vw;
+      user-select: none;
+      overflow: hidden;
+    }
+    body.tv-linked .tv-pin-overlay {
+      display: none;
+    }
+    .tv-pin-giant {
+      font-family: 'Freshman', 'Barlow Condensed', sans-serif;
+      color: var(--cream);
+      line-height: 0.85;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      text-align: center;
+      text-shadow: 0 0 4rem rgba(255, 255, 255, 0.22);
+      font-size: min(40vw, 75vh);
+    }
+    .tv-pin-status {
+      position: absolute;
+      bottom: 1rem;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    /* JUMBOTRON TIMER */
     .timer-card {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
       background: radial-gradient(circle at center, #161e2e 0%, #0d121c 100%);
-      border: 0.3rem solid var(--accent);
-      border-radius: 1.8rem;
-      padding: 1rem;
-      box-shadow: 0 1.2rem 3.5rem rgba(0,0,0,0.8), inset 0 0 4rem rgba(0,0,0,0.6);
+      border: 0.25rem solid var(--accent);
+      border-radius: 1.875rem;
+      padding: 0.625rem;
+      text-align: center;
+      box-shadow: 0 1.25rem 3.125rem rgba(0,0,0,0.8), inset 0 0 3.75rem rgba(0,0,0,0.6);
       min-height: 0;
       user-select: none;
       overflow: hidden;
-      box-sizing: border-box;
     }
-
-    .tv-clock-svg {
-      width: 100%;
-      height: 100%;
-      max-width: 96%;
-      max-height: 92%;
-      display: block;
-      overflow: visible;
-    }
-
     .timer-clock {
       font-family: 'Freshman', 'Barlow Condensed', sans-serif;
-      fill: #ffffff;
-      font-size: 112px;
-      letter-spacing: 2px;
-      filter: drop-shadow(0 0 16px var(--accent-glow));
+      color: #fff;
+      text-shadow: 0 0 3rem var(--accent-glow);
+      line-height: 0.85;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      display: inline-block;
+      font-size: 18rem;
     }
-    .timer-clock.expired { 
-      fill: var(--red); 
-      filter: drop-shadow(0 0 20px rgba(239, 68, 68, 0.6));
-      animation: pulse 1s infinite alternate; 
-    }
+    .timer-clock.expired { color: var(--red); animation: pulse 1s infinite alternate; }
     @keyframes pulse { 0% { opacity: 1; } 100% { opacity: 0.5; } }
+
+    @media (max-width: 900px) {
+      .tv-grid { grid-template-columns: 1fr; height: auto; }
+    }
 
     /* GIANT ON THE CLOCK BANNER */
     .active-player-banner {
       background: var(--accent);
       color: #090d16;
       border-radius: 1.5rem;
-      padding: 1.1rem 2.2rem;
+      padding: 1.25rem 2.25rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
-      box-shadow: 0 0.8rem 2.6rem var(--accent-glow);
+      box-shadow: 0 0.875rem 2.8rem var(--accent-glow);
       flex: 0 0 auto;
-      box-sizing: border-box;
     }
     .active-player-banner .label {
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 800;
       text-transform: uppercase;
-      font-size: 2.1rem;
+      font-size: 2.2rem;
       letter-spacing: 0.06em;
       opacity: 0.95;
     }
     .active-player-banner .name { 
       font-family: 'Freshman', 'Barlow Condensed', sans-serif; 
-      font-size: 4.8rem; 
+      font-size: 5.5rem; 
       letter-spacing: 0.02em;
       line-height: 1;
     }
@@ -459,31 +369,27 @@
     /* GIANT SCOREBOARD PANEL */
     .standings-panel {
       background: var(--card);
-      border: 0.15rem solid var(--card-border);
-      border-radius: 1.8rem;
-      padding: 1.4rem 1.6rem;
+      border: 1px solid var(--card-border);
+      border-radius: 1.875rem;
+      padding: 1.625rem 1.875rem;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      height: 100%;
       min-height: 0;
-      box-shadow: 0 0.8rem 2.8rem rgba(0,0,0,0.6);
-      box-sizing: border-box;
+      box-shadow: 0 0.875rem 2.8rem rgba(0,0,0,0.6);
     }
 
     .standings-header {
       flex: 0 0 auto;
-      margin-bottom: 0.8rem;
+      margin-bottom: 1rem;
       display: flex;
       align-items: center;
     }
-
     .tv-scoreboard-title {
       width: 100%;
       font-family: 'Barlow Condensed', sans-serif;
       color: var(--cream);
       text-transform: uppercase;
-      font-size: 2.2rem;
+      font-size: 2.35rem;
       font-weight: 800;
       letter-spacing: 0.05em;
     }
@@ -493,32 +399,30 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 0.75rem;
-      min-height: 0;
-      box-sizing: border-box;
+      gap: 0.85rem;
+      overflow-y: auto;
+      padding-right: 0.25rem;
     }
-
     .standing-item {
       flex: 1;
-      min-height: 0;
+      min-height: 4.75rem;
       background: rgba(255,255,255,0.035);
-      border-radius: 1.1rem;
-      padding: 0 1.6rem;
+      border-radius: 1.25rem;
+      padding: 0 1.75rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
-      border: 0.15rem solid var(--card-border);
-      font-size: 3.6rem;
+      border: 0.125rem solid var(--card-border);
+      font-size: 4.25rem;
       font-family: 'Freshman', 'Barlow Condensed', sans-serif;
       letter-spacing: 0.02em;
       text-transform: uppercase;
       transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
-      box-sizing: border-box;
     }
     .standing-item.active { 
       border-color: var(--accent); 
-      border-width: 0.25rem;
+      border-width: 0.2rem;
       background: var(--accent-soft); 
       box-shadow: 0 0 2.2rem var(--accent-glow);
     }
@@ -541,7 +445,7 @@
     }
     .p-coins { 
       font-family: 'Freshman', 'Barlow Condensed', sans-serif; 
-      font-size: 4rem; 
+      font-size: 4.6rem; 
       color: var(--gold); 
       letter-spacing: 0.03em;
       display: flex;
@@ -566,31 +470,10 @@
       filter: drop-shadow(0 0.12em 0.25em rgba(0,0,0,0.5));
     }
 
-    .tv-fullscreen-toggle {
-      position: absolute;
-      top: 0.5rem;
-      right: 0.5rem;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: var(--muted);
-      border-radius: 0.5rem;
-      padding: 0.3rem 0.6rem;
-      font-size: 0.75rem;
-      font-family: 'Barlow Condensed', sans-serif;
-      text-transform: uppercase;
-      font-weight: 700;
-      cursor: pointer;
-      opacity: 0.35;
-      transition: opacity 0.2s ease;
-      z-index: 10;
-    }
-    .tv-fullscreen-toggle:hover { opacity: 1; }
-
     /* ==================== PHONE REMOTE ==================== */
     body.mode-command #commandView {
       display: flex;
       flex-direction: column;
-      height: 100vh;
       height: 100dvh;
       max-height: 100dvh;
       width: 100%;
@@ -615,12 +498,6 @@
       display: flex;
       flex-direction: column;
       gap: 0.125rem;
-      min-width: 0;
-    }
-    .remote-sub-row {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
     }
     .remote-active-info .sub {
       font-size: 0.6875rem;
@@ -628,25 +505,6 @@
       text-transform: uppercase;
       color: var(--muted);
       letter-spacing: 0.08em;
-    }
-    .remote-link-badge {
-      font-size: 0.6875rem;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 0.08rem 0.45rem;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.06);
-      color: var(--muted);
-    }
-    .remote-link-badge.p2p {
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-    }
-    .remote-link-badge.cloud {
-      background: rgba(229, 184, 66, 0.15);
-      color: #e5b842;
     }
     .remote-active-info .main-line {
       display: flex;
@@ -817,31 +675,18 @@
     </div>
   </div>
 
-  <!-- ==================== TV DASHBOARD VIEW ==================== -->
+  <!-- ==================== TV DASHBOARD VIEW (100% DISPLAY-ONLY) ==================== -->
   <div id="tvView">
-    <button class="tv-fullscreen-toggle" onclick="toggleFullscreen()">⛶ Fullscreen</button>
-    
-    <!-- 1. FULLSCREEN ROOM CODE WAITING SCREEN -->
-    <div id="tvWaitingScreen">
-      <div class="tv-waiting-title">The Holiday Draft &bull; Jumbotron</div>
-      <div class="tv-waiting-subtitle">Connect Commissioner Remote</div>
-      <div class="tv-pin-display-card">
-        <div class="tv-pin-label">Room Pin Code</div>
-        <div id="tvWaitingCode" class="tv-waiting-code-digits">----</div>
-      </div>
-      <div class="tv-waiting-instructions">
-        Open app on your phone &bull; Enter the 4-digit code &bull; Tap <strong>LINK</strong>
-      </div>
+    <!-- Full-screen 90% black overlay showing ONLY the giant PIN until connected -->
+    <div id="tvPinOverlay" class="tv-pin-overlay">
+      <div id="tvCode" class="tv-pin-giant"></div>
       <div id="tvPinStatus" class="tv-pin-status">Connecting...</div>
     </div>
 
-    <!-- 2. LIVE DRAFT BOARD (APPEARS AUTOMATICALLY ONCE LINKED) -->
     <div class="tv-grid">
       <div class="left">
         <div class="timer-card">
-          <svg class="tv-clock-svg" viewBox="0 0 360 130" preserveAspectRatio="xMidYMid meet">
-            <text id="tvClock" x="50%" y="56%" text-anchor="middle" dominant-baseline="middle" class="timer-clock">00:30</text>
-          </svg>
+          <div id="tvClock" class="timer-clock">00:45</div>
         </div>
         <div class="active-player-banner">
           <span class="label">On The Clock</span>
@@ -857,20 +702,17 @@
     </div>
   </div>
 
-  <!-- ==================== PHONE REMOTE ==================== -->
+  <!-- ==================== PHONE REMOTE (FULL CONTROLS) ==================== -->
   <div id="commandView">
     <div class="remote-top-bar">
       <div class="remote-active-info">
-        <div class="remote-sub-row">
-          <span class="sub">On The Clock</span>
-          <span id="remoteLinkBadge" class="remote-link-badge">Syncing</span>
-        </div>
+        <span class="sub">On The Clock</span>
         <div class="main-line">
           <span id="cmdPlayerName">Loading...</span>
           <span id="cmdCoinWrap" class="remote-coin-pill"></span>
         </div>
       </div>
-      <div id="cmdClock" class="remote-top-clock">00:30</div>
+      <div id="cmdClock" class="remote-top-clock">00:45</div>
     </div>
 
     <button class="remote-advance-btn" onclick="sendCmd('next_player')">Next Sibling ➔</button>
@@ -878,12 +720,12 @@
     <div class="remote-card">
       <span class="remote-card-label">Draft Timer Controls</span>
       <div class="btn-row cols-2" style="flex:1.2;">
-        <button class="btn-ctrl btn-start" onclick="sendCmd('start')">▶ Start</button>
+        <button id="btnStart" class="btn-ctrl btn-start" onclick="onStartTap()">▶ Begin</button>
         <button class="btn-ctrl btn-pause" onclick="sendCmd('pause')">⏸ Pause</button>
       </div>
       <div class="btn-row cols-3">
-        <button class="btn-ctrl" onclick="sendCmd('set_time', 30)">30s</button>
-        <button class="btn-ctrl" onclick="sendCmd('set_time', 15)">15s</button>
+        <button class="btn-ctrl" onclick="sendCmd('set_time', 45)">45s</button>
+        <button class="btn-ctrl" onclick="sendCmd('set_time', 20)">20s</button>
         <button class="btn-ctrl" onclick="sendCmd('set_time', 60)">60s</button>
       </div>
     </div>
@@ -923,15 +765,16 @@
     ];
 
     const DEFAULT_PLAYERS = [
-      { name: "Adaline", color: "gold", coins: 3 },
-      { name: "Evelyn", color: "red", coins: 3 },
-      { name: "Isaac", color: "blue", coins: 3 },
-      { name: "Isaiah", color: "green", coins: 3 }
+      { name: "Adaline", color: "gold", coins: 5 },
+      { name: "Evelyn", color: "red", coins: 5 },
+      { name: "Isaac", color: "blue", coins: 5 },
+      { name: "Isaiah", color: "green", coins: 5 }
     ];
 
     let state = {
-      time: 30,
+      time: 45,
       running: false,
+      hasBegun: false,
       endTime: null,
       activeIdx: 0,
       players: DEFAULT_PLAYERS.map(p => ({ ...p }))
@@ -939,41 +782,18 @@
 
     let isHost = false;
     let hostTimerId = null;
-    let lastBroadcastSec = null;
     let localTickerId = null;
     let wsClient = null;
     let activeTopic = null;
-    let activeBrokerName = 'Cloud';
     let tvLinked = false;
     let coinImageFailed = false;
     let lastRosterKey = '';
     let raceClients = [];
-    let linkTimeoutId = null;
-
-    // Sequence numbers for optimistic O(1) phone UI without rollback flicker
-    let localCmdSeq = 0;
-    let hostStateSeq = 0;
-
-    // WebRTC P2P direct LAN DataChannel state
-    let rtcPeer = null;
-    let rtcChannel = null;
-    let rtcActive = false;
-    let pendingIceCandidates = [];
-    let rttIntervalId = null;
-    let lastRttMs = null;
-
-    const RTC_CONFIG = {
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun.cloudflare.com:3478' }
-      ],
-      iceCandidatePoolSize: 4
-    };
 
     const clientId = 'draft_' + Math.random().toString(16).substring(2, 10);
     let roomCode = Math.floor(1000 + Math.random() * 9000).toString();
 
-    const STORAGE_KEY = 'holidayDraftSetup_v5';
+    const STORAGE_KEY = 'holidayDraftSetup_v4';
 
     const SOUND_SOURCES = {
       draft_chime: [
@@ -994,13 +814,14 @@
       ]
     };
 
-    // Prioritize US-hosted EMQX cluster first for lowest cloud latency, with fast failover
+    // Multiple reliable WSS brokers with automatic failover & parallel phone racing
     const BROKERS = [
-      { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
       { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },
+      { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
       { name: 'Mosquitto', url: 'wss://test.mosquitto.org:8081/mqtt' }
     ];
 
+    // Fallback CDN loader in case cdnjs was blocked on TV
     function ensureMqttLoaded(callback) {
       if (typeof mqtt !== 'undefined') {
         callback(true);
@@ -1059,17 +880,57 @@
       }
     }
 
-    function toggleFullscreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else {
-        if (document.exitFullscreen) document.exitFullscreen();
+    function fitTimerText() {
+      const clock = document.getElementById('tvClock');
+      const card = document.querySelector('.timer-card');
+      if (!clock || !card || card.clientWidth === 0 || card.clientHeight === 0) return;
+
+      const targetW = card.clientWidth * 0.90;
+      const targetH = card.clientHeight * 0.84;
+
+      clock.style.fontSize = '100px';
+      const curW = clock.scrollWidth || clock.offsetWidth;
+      const curH = clock.scrollHeight || clock.offsetHeight;
+
+      if (curW > 0 && curH > 0) {
+        const scaleW = targetW / curW;
+        const scaleH = targetH / curH;
+        const finalSize = Math.floor(100 * Math.min(scaleW, scaleH));
+        clock.style.fontSize = Math.max(120, finalSize) + 'px';
       }
     }
 
+    function fitPinText() {
+      const pin = document.getElementById('tvCode');
+      const overlay = document.getElementById('tvPinOverlay');
+      if (!pin || !overlay || overlay.clientWidth === 0 || overlay.clientHeight === 0) return;
+      if (document.body.classList.contains('tv-linked')) return;
+
+      const targetW = overlay.clientWidth * 0.96;
+      const targetH = overlay.clientHeight * 0.90;
+
+      pin.style.fontSize = '100px';
+      const curW = pin.scrollWidth || pin.offsetWidth;
+      const curH = pin.scrollHeight || pin.offsetHeight;
+
+      if (curW > 0 && curH > 0) {
+        const scale = Math.min(targetW / curW, targetH / curH);
+        pin.style.fontSize = Math.floor(100 * scale) + 'px';
+      }
+    }
+
+    function fitTvVisuals() {
+      fitTimerText();
+      fitPinText();
+    }
+
+    window.addEventListener('resize', fitTvVisuals);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(fitTvVisuals);
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
-      const waitingCodeEl = document.getElementById('tvWaitingCode');
-      if (waitingCodeEl) waitingCodeEl.textContent = roomCode;
+      document.getElementById('tvCode').textContent = roomCode;
       initRemoteCoinBadge();
       loadSavedSetup();
       renderSetupForm();
@@ -1084,7 +945,7 @@
       wrap.appendChild(createCoinElement());
       const val = document.createElement('span');
       val.id = 'cmdCoinVal';
-      val.textContent = '3';
+      val.textContent = '5';
       wrap.appendChild(val);
     }
 
@@ -1098,7 +959,7 @@
             updateClockDisplay();
           }
         }
-      }, 150);
+      }, 200);
     }
 
     function escapeHtml(str) {
@@ -1110,285 +971,31 @@
         .replace(/'/g, '&#39;');
     }
 
-    function setTvPinStatus(msg, isReady = false) {
+    function setTvPinStatus(msg) {
       const el = document.getElementById('tvPinStatus');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.toggle('ready', isReady);
+      if (el) el.textContent = msg;
     }
 
-    function updateRemoteLinkBadge() {
-      const badge = document.getElementById('remoteLinkBadge');
-      if (!badge) return;
-      const msLabel = (lastRttMs !== null) ? ` • ${lastRttMs}ms` : '';
-      if (rtcActive) {
-        badge.textContent = `⚡ P2P${msLabel}`;
-        badge.className = 'remote-link-badge p2p';
-      } else if (tvLinked) {
-        badge.textContent = `☁ ${activeBrokerName}${msLabel}`;
-        badge.className = 'remote-link-badge cloud';
-      } else {
-        badge.textContent = 'Syncing';
-        badge.className = 'remote-link-badge';
-      }
-    }
-
-    function mqttPublish(payload) {
-      if (wsClient && activeTopic) {
+    function wsPublish(payload) {
+      if (wsClient && wsClient.connected && activeTopic) {
         payload.sender = clientId;
-        try {
-          wsClient.publish(activeTopic, JSON.stringify(payload), { qos: 0 });
-        } catch (e) {}
+        wsClient.publish(activeTopic, JSON.stringify(payload));
       }
     }
 
-    // Sends over <15ms LAN WebRTC DataChannel when open; falls back to MQTT automatically
-    function transportSend(payload) {
-      if (rtcActive && rtcChannel && rtcChannel.readyState === 'open') {
-        try {
-          payload.sender = clientId;
-          rtcChannel.send(JSON.stringify(payload));
-          return;
-        } catch (e) {
-          rtcActive = false;
-          updateRemoteLinkBadge();
-        }
-      }
-      mqttPublish(payload);
-    }
-
-    // ==================== WEBRTC P2P UPGRADE (SUB-33ms LOCAL LAN) ====================
-    function cleanupWebRTC() {
-      rtcActive = false;
-      pendingIceCandidates = [];
-      if (rttIntervalId) {
-        clearInterval(rttIntervalId);
-        rttIntervalId = null;
-      }
-      if (rtcChannel) {
-        try { rtcChannel.close(); } catch (e) {}
-        rtcChannel = null;
-      }
-      if (rtcPeer) {
-        try { rtcPeer.close(); } catch (e) {}
-        rtcPeer = null;
-      }
-      updateRemoteLinkBadge();
-    }
-
-    function bindDataChannel(channel, isHostSide) {
-      rtcChannel = channel;
-      channel.onopen = () => {
-        if (isHostSide) {
-          try { channel.send(JSON.stringify({ type: 'rtc_ready', sender: clientId })); } catch (e) {}
-          rtcActive = true;
-        } else {
-          rtcActive = true;
-          lastRttMs = null;
-          updateRemoteLinkBadge();
-          startRttMonitor();
-        }
-      };
-      channel.onclose = () => {
-        rtcActive = false;
-        updateRemoteLinkBadge();
-      };
-      channel.onerror = () => {
-        rtcActive = false;
-        updateRemoteLinkBadge();
-      };
-      channel.onmessage = (ev) => {
-        try {
-          const data = JSON.parse(ev.data);
-          handleIncomingMessage(data);
-        } catch (e) {}
-      };
-    }
-
-    function flushIceCandidates() {
-      if (!rtcPeer || !rtcPeer.remoteDescription) return;
-      while (pendingIceCandidates.length) {
-        const cand = pendingIceCandidates.shift();
-        rtcPeer.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
-      }
-    }
-
-    function startPhoneWebRTC() {
-      if (typeof RTCPeerConnection === 'undefined') return;
-      cleanupWebRTC();
-      try {
-        rtcPeer = new RTCPeerConnection(RTC_CONFIG);
-        const dc = rtcPeer.createDataChannel('draft', { ordered: true });
-        bindDataChannel(dc, false);
-
-        rtcPeer.onicecandidate = (ev) => {
-          if (ev.candidate) {
-            mqttPublish({ type: 'rtc_ice', candidate: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
-          }
-        };
-
-        rtcPeer.onconnectionstatechange = () => {
-          if (!rtcPeer) return;
-          if (rtcPeer.connectionState === 'failed' || rtcPeer.connectionState === 'closed') {
-            rtcActive = false;
-            updateRemoteLinkBadge();
-          }
-        };
-
-        rtcPeer.createOffer()
-          .then((offer) => rtcPeer.setLocalDescription(offer).then(() => offer))
-          .then((offer) => {
-            mqttPublish({ type: 'rtc_offer', sdp: offer });
-          })
-          .catch(() => {});
-      } catch (e) {}
-    }
-
-    function handleHostRtcOffer(sdp) {
-      if (typeof RTCPeerConnection === 'undefined') return;
-      cleanupWebRTC();
-      try {
-        rtcPeer = new RTCPeerConnection(RTC_CONFIG);
-        rtcPeer.ondatachannel = (ev) => {
-          bindDataChannel(ev.channel, true);
-        };
-        rtcPeer.onicecandidate = (ev) => {
-          if (ev.candidate) {
-            mqttPublish({ type: 'rtc_ice', candidate: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
-          }
-        };
-        rtcPeer.onconnectionstatechange = () => {
-          if (!rtcPeer) return;
-          if (rtcPeer.connectionState === 'failed' || rtcPeer.connectionState === 'closed') {
-            rtcActive = false;
-          }
-        };
-
-        rtcPeer.setRemoteDescription(new RTCSessionDescription(sdp))
-          .then(() => {
-            flushIceCandidates();
-            return rtcPeer.createAnswer();
-          })
-          .then((answer) => rtcPeer.setLocalDescription(answer).then(() => answer))
-          .then((answer) => {
-            mqttPublish({ type: 'rtc_answer', sdp: answer });
-          })
-          .catch(() => {});
-      } catch (e) {}
-    }
-
-    function handleRemoteRtcAnswer(sdp) {
-      if (!rtcPeer) return;
-      rtcPeer.setRemoteDescription(new RTCSessionDescription(sdp))
-        .then(() => flushIceCandidates())
-        .catch(() => {});
-    }
-
-    function handleRtcIce(candidate) {
-      if (!rtcPeer || !candidate) return;
-      if (rtcPeer.remoteDescription && rtcPeer.remoteDescription.type) {
-        rtcPeer.addIceCandidate(new RTCIceCandidate(candidate)).catch(() => {});
-      } else {
-        pendingIceCandidates.push(candidate);
-      }
-    }
-
-    function startRttMonitor() {
-      if (rttIntervalId) clearInterval(rttIntervalId);
-      const sendPing = () => {
-        if (!isHost && tvLinked) {
-          transportSend({ type: 'rtt_ping', ts: performance.now() });
-        }
-      };
-      sendPing();
-      rttIntervalId = setInterval(sendPing, 2000);
-    }
-
-    // ==================== SHARED MESSAGE HANDLER ====================
-    function handleIncomingMessage(data) {
-      if (!data || data.sender === clientId) return;
-
-      if (data.type === 'rtt_ping' && isHost) {
-        transportSend({ type: 'rtt_pong', ts: data.ts });
-        return;
-      }
-      if (data.type === 'rtt_pong' && !isHost) {
-        lastRttMs = Math.max(1, Math.round(performance.now() - data.ts));
-        updateRemoteLinkBadge();
-        return;
-      }
-
-      if (isHost) {
-        if (data.type === 'phone_connect') {
-          if (data.players && data.players.length) {
-            state.players = data.players;
-          }
-          document.body.classList.add('tv-linked');
-          mqttPublish({ type: 'tv_pong' });
-          broadcastState();
-          updateDashboard();
-        } else if (data.type === 'rtc_offer') {
-          handleHostRtcOffer(data.sdp);
-        } else if (data.type === 'rtc_ice') {
-          handleRtcIce(data.candidate);
-        } else if (data.type === 'update_players') {
-          if (data.players && data.players.length) {
-            state.players = data.players;
-            if (state.activeIdx >= state.players.length) state.activeIdx = 0;
-            broadcastState();
-            updateDashboard();
-          }
-        } else if (data.type === 'cmd') {
-          if (typeof data.seq === 'number' && data.seq > hostStateSeq) {
-            hostStateSeq = data.seq;
-          }
-          handleHostCommand(data.action, data.payload);
-        }
-      } else {
-        if (data.type === 'rtc_ready') {
-          rtcActive = true;
-          updateRemoteLinkBadge();
-        } else if (data.type === 'rtc_answer') {
-          handleRemoteRtcAnswer(data.sdp);
-        } else if (data.type === 'rtc_ice') {
-          handleRtcIce(data.candidate);
-        } else if (data.type === 'sync_state') {
-          // Ignore older echoes while newer optimistic commands are in flight
-          if (typeof data.seq === 'number' && data.seq < localCmdSeq) return;
-          applySyncedState(data.state, data.remainingMs);
-          updateDashboard();
-        } else if (data.type === 'sound') {
-          playSoundLocally(data.sound);
-        }
-      }
-    }
-
-    function applySyncedState(remoteState, remainingMs) {
-      state.time = remoteState.time;
-      state.running = remoteState.running;
-      state.activeIdx = remoteState.activeIdx;
-      state.players = remoteState.players;
-      if (remoteState.running && typeof remainingMs === 'number') {
-        state.endTime = Date.now() + remainingMs;
-      } else {
-        state.endTime = null;
-      }
-    }
-
-    // ==================== TV HOST ====================
+    // --- TV HOST (WITH TIMEOUT FAILOVER + KEEPALIVE FOR ANDROID TV) ---
     function openTVMode() {
       isHost = true;
       requestWakeLock();
-      unlockAudioOnGesture();
       document.body.classList.remove('tv-linked');
       activeTopic = 'holiday-draft/' + roomCode;
-      document.getElementById('tvWaitingCode').textContent = roomCode;
-      setTvPinStatus('Connecting...', false);
+      document.getElementById('tvCode').textContent = roomCode;
+      setTvPinStatus('Connecting...');
       setMode('tv');
 
       ensureMqttLoaded((ok) => {
         if (!ok) {
-          setTvPinStatus('Error: Sync script failed to load (check TV internet)', false);
+          setTvPinStatus('Error: Could not load sync script (check TV internet)');
           return;
         }
         connectHostBroker(0);
@@ -1402,7 +1009,7 @@
       }
 
       const broker = BROKERS[brokerIdx % BROKERS.length];
-      setTvPinStatus(`Connecting (${broker.name})...`, false);
+      setTvPinStatus(`Connecting (${broker.name})...`);
 
       let connected = false;
       let failedOver = false;
@@ -1412,7 +1019,7 @@
         clean: true,
         keepalive: 20,
         connectTimeout: 4000,
-        reconnectPeriod: 2000
+        reconnectPeriod: 2500
       });
 
       const attemptTimer = setTimeout(() => {
@@ -1427,11 +1034,11 @@
         connected = true;
         clearTimeout(attemptTimer);
         wsClient = client;
-        client.subscribe(activeTopic, { qos: 0 }, (err) => {
+        client.subscribe(activeTopic, (err) => {
           if (!err) {
-            setTvPinStatus(`Ready • ${broker.name}`, true);
+            setTvPinStatus(`Ready • ${broker.name}`);
           } else {
-            setTvPinStatus(`Subscribe error on ${broker.name}`, false);
+            setTvPinStatus(`Subscribe error on ${broker.name}`);
           }
         });
       });
@@ -1448,97 +1055,97 @@
       client.on('message', (topic, message) => {
         try {
           const data = JSON.parse(message.toString());
-          handleIncomingMessage(data);
+          if (!data || data.sender === clientId) return;
+
+          if (data.type === 'phone_connect') {
+            if (data.players && data.players.length && !state.hasBegun) {
+              state.players = data.players;
+            }
+            document.body.classList.add('tv-linked');
+            wsPublish({ type: 'tv_pong' });
+            broadcastState();
+            updateDashboard();
+            setTimeout(fitTimerText, 30);
+          } else if (data.type === 'cmd') {
+            handleHostCommand(data.action, data.payload);
+          }
         } catch (e) {}
       });
 
       wsClient = client;
     }
 
-    function applyDraftAction(targetState, action, payload, isHostExec) {
+    function handleHostCommand(action, payload) {
       if (action === 'start') {
-        if (targetState.running || targetState.time <= 0) return;
-        targetState.running = true;
-        targetState.endTime = Date.now() + (targetState.time * 1000);
+        if (state.running || state.time <= 0) return;
 
-        if (isHostExec) {
-          lastBroadcastSec = targetState.time;
-          clearInterval(hostTimerId);
-          hostTimerId = setInterval(() => {
-            const remaining = Math.max(0, Math.ceil((targetState.endTime - Date.now()) / 1000));
-            if (remaining === lastBroadcastSec) return;
-            lastBroadcastSec = remaining;
-            targetState.time = remaining;
-
-            if (remaining === 0) {
-              targetState.running = false;
-              targetState.endTime = null;
-              clearInterval(hostTimerId);
-              playSoundLocally('round_over');
-              transportSend({ type: 'sound', sound: 'round_over' });
-            }
-
-            broadcastState();
-            updateClockDisplay();
-          }, 200);
+        if (!state.hasBegun) {
+          state.hasBegun = true;
+          playSoundLocally('draft_chime');
+          wsPublish({ type: 'sound', sound: 'draft_chime' });
         }
+
+        state.running = true;
+        state.endTime = Date.now() + (state.time * 1000);
+
+        clearInterval(hostTimerId);
+        hostTimerId = setInterval(() => {
+          const remaining = Math.max(0, Math.ceil((state.endTime - Date.now()) / 1000));
+          state.time = remaining;
+
+          if (remaining === 0) {
+            state.running = false;
+            state.endTime = null;
+            clearInterval(hostTimerId);
+            playSoundLocally('round_over');
+            wsPublish({ type: 'sound', sound: 'round_over' });
+          }
+
+          broadcastState();
+          updateClockDisplay();
+        }, 1000);
+
       } else if (action === 'pause') {
-        if (targetState.running && targetState.endTime) {
-          targetState.time = Math.max(0, Math.ceil((targetState.endTime - Date.now()) / 1000));
+        if (state.running && state.endTime) {
+          state.time = Math.max(0, Math.ceil((state.endTime - Date.now()) / 1000));
         }
-        targetState.running = false;
-        targetState.endTime = null;
-        if (isHostExec) clearInterval(hostTimerId);
+        state.running = false;
+        state.endTime = null;
+        clearInterval(hostTimerId);
 
       } else if (action === 'set_time') {
-        targetState.time = payload;
-        targetState.running = false;
-        targetState.endTime = null;
-        if (isHostExec) clearInterval(hostTimerId);
+        state.time = payload;
+        state.running = false;
+        state.endTime = null;
+        clearInterval(hostTimerId);
 
       } else if (action === 'next_player') {
-        targetState.activeIdx = (targetState.activeIdx + 1) % targetState.players.length;
-        targetState.time = 30;
-        targetState.running = false;
-        targetState.endTime = null;
-        if (isHostExec) clearInterval(hostTimerId);
+        state.activeIdx = (state.activeIdx + 1) % state.players.length;
+        state.time = 45;
+        state.running = false;
+        state.endTime = null;
+        clearInterval(hostTimerId);
 
       } else if (action === 'adjust_coins') {
-        targetState.players[targetState.activeIdx].coins = Math.max(
-          0,
-          targetState.players[targetState.activeIdx].coins + payload
-        );
+        state.players[state.activeIdx].coins += payload;
 
       } else if (action === 'play_sound') {
         playSoundLocally(payload);
-        if (isHostExec) {
-          // Only broadcast back if host initiated; phone plays locally when tapped
-        }
+        wsPublish({ type: 'sound', sound: payload });
       }
-    }
 
-    function handleHostCommand(action, payload) {
-      applyDraftAction(state, action, payload, true);
-      if (action !== 'play_sound') {
-        broadcastState();
-        updateDashboard();
-      }
+      broadcastState();
+      updateDashboard();
     }
 
     function broadcastState() {
-      if (!isHost) return;
-      const remainingMs = (state.running && state.endTime)
-        ? Math.max(0, state.endTime - Date.now())
-        : 0;
-      transportSend({
-        type: 'sync_state',
-        seq: hostStateSeq,
-        remainingMs: remainingMs,
-        state: state
-      });
+      if (isHost) {
+        wsPublish({ type: 'sync_state', state: state });
+      }
     }
 
-    // ==================== PHONE REMOTE ====================
+    // --- PHONE REMOTE (RACES ALL BROKERS IN PARALLEL SO IT ALWAYS FINDS ANDROID TV) ---
+    let linkTimeoutId = null;
     function cleanupRaceClients(keepClient) {
       raceClients.forEach(entry => {
         if (entry.pingTimer) clearInterval(entry.pingTimer);
@@ -1551,7 +1158,6 @@
 
     function connectToTV() {
       requestWakeLock();
-      unlockAudioOnGesture();
       const input = document.getElementById('remoteCodeInput');
       const code = input.value.replace(/\D/g, '').trim();
       input.value = code;
@@ -1564,13 +1170,10 @@
       const btnLink = document.getElementById('btnLink');
       const hint = document.getElementById('syncHint');
       btnLink.textContent = 'Linking...';
-      btnLink.style.background = 'var(--card-hover)';
       btnLink.disabled = true;
       hint.textContent = `Searching for TV ${code}...`;
 
       tvLinked = false;
-      localCmdSeq = 0;
-      cleanupWebRTC();
       activeTopic = 'holiday-draft/' + code;
       cleanupRaceClients(null);
       if (wsClient) {
@@ -1592,9 +1195,9 @@
             cleanupRaceClients(null);
             btnLink.textContent = 'Link';
             btnLink.disabled = false;
-            hint.textContent = `Could not reach TV ${code}. Check the TV status & Wi-Fi.`;
+            hint.textContent = `Could not reach TV ${code}. Check the TV screen status & Wi-Fi.`;
           }
-        }, 10000);
+        }, 9000);
 
         BROKERS.forEach((broker, idx) => {
           const c = mqtt.connect(broker.url, {
@@ -1602,7 +1205,7 @@
             clean: true,
             keepalive: 20,
             connectTimeout: 5000,
-            reconnectPeriod: 2000
+            reconnectPeriod: 2500
           });
 
           const entry = { client: c, pingTimer: null };
@@ -1610,19 +1213,19 @@
 
           c.on('connect', () => {
             if (tvLinked) return;
-            c.subscribe(activeTopic, { qos: 0 }, () => {
+            c.subscribe(activeTopic, () => {
               const sendPing = () => {
                 if (!tvLinked && c.connected) {
                   c.publish(activeTopic, JSON.stringify({
                     sender: clientId,
                     type: 'phone_connect',
                     players: state.players
-                  }), { qos: 0 });
+                  }));
                 }
               };
               sendPing();
               clearInterval(entry.pingTimer);
-              entry.pingTimer = setInterval(sendPing, 650);
+              entry.pingTimer = setInterval(sendPing, 750);
             });
           });
 
@@ -1636,7 +1239,12 @@
                 cleanupRaceClients(c);
                 onPhoneLinked(broker.name);
               } else if (c === wsClient) {
-                handleIncomingMessage(data);
+                if (data.type === 'sync_state') {
+                  state = data.state;
+                  updateDashboard();
+                } else if (data.type === 'sound') {
+                  playSoundLocally(data.sound);
+                }
               }
             } catch (e) {}
           });
@@ -1647,57 +1255,40 @@
     function onPhoneLinked(brokerName) {
       if (tvLinked) return;
       tvLinked = true;
-      activeBrokerName = brokerName;
       clearTimeout(linkTimeoutId);
 
       const btnLink = document.getElementById('btnLink');
-      btnLink.textContent = '✓ Linked';
+      btnLink.textContent = 'Linked';
       btnLink.style.background = '#065f46';
       btnLink.disabled = false;
       document.getElementById('btnLockIn').disabled = false;
       document.getElementById('syncStatus').style.opacity = '1';
-      document.getElementById('syncHint').textContent = `Connected via ${brokerName}. Upgrading to P2P...`;
-
-      updateRemoteLinkBadge();
-      startPhoneWebRTC();
-      startRttMonitor();
+      document.getElementById('syncHint').textContent = `Connected via ${brokerName}. Tap Lock In & Start.`;
     }
 
-    // Optimistic O(1) UI update (<1ms) + instant WebRTC/MQTT dispatch
-    function sendCmd(action, payload = null) {
-      localCmdSeq++;
-      const seq = localCmdSeq;
-
-      // Apply immediately on phone for zero perceived lag
-      applyDraftAction(state, action, payload, false);
-      if (action !== 'play_sound') {
-        updateDashboard();
+    function onStartTap() {
+      if (!state.hasBegun) {
+        state.hasBegun = true;
+        updateStartButton();
       }
-
-      transportSend({ type: 'cmd', action: action, payload: payload, seq: seq });
+      sendCmd('start');
     }
 
-    // ==================== AUDIO SYSTEM ====================
-    let audioUnlocked = false;
-    function unlockAudioOnGesture() {
-      if (audioUnlocked) return;
-      audioUnlocked = true;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) {
-          const ctx = new AudioCtx();
-          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          gain.gain.value = 0.0001;
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.01);
-        }
-      } catch (e) {}
+    function updateStartButton() {
+      const btn = document.getElementById('btnStart');
+      if (btn) {
+        btn.textContent = state.hasBegun ? '▶ Start' : '▶ Begin';
+      }
     }
 
+    function sendCmd(action, payload = null) {
+      wsPublish({ type: 'cmd', action: action, payload: payload });
+      if (action === 'play_sound') {
+        playSoundLocally(payload);
+      }
+    }
+
+    // --- AUDIO SYSTEM ---
     function playSoundLocally(type) {
       const sources = SOUND_SOURCES[type];
       if (!sources || !sources.length) return;
@@ -1713,16 +1304,18 @@
       }
     }
 
-    // ==================== UI RENDERING ====================
+    // --- UI RENDERING (NEVER RECREATES COIN IMAGES ON TIMER TICKS) ---
     function updateClockDisplay() {
       const mins = Math.floor(state.time / 60).toString().padStart(2, '0');
       const secs = (state.time % 60).toString().padStart(2, '0');
       const clockStr = `${mins}:${secs}`;
 
       const tvClock = document.getElementById('tvClock');
+      if (tvClock && tvClock.textContent !== clockStr) {
+        tvClock.textContent = clockStr;
+      }
       if (tvClock) {
-        if (tvClock.textContent !== clockStr) tvClock.textContent = clockStr;
-        tvClock.setAttribute('class', 'timer-clock' + (state.time === 0 ? ' expired' : ''));
+        tvClock.classList.toggle('expired', state.time === 0);
       }
 
       const cmdClock = document.getElementById('cmdClock');
@@ -1736,6 +1329,7 @@
       document.body.setAttribute('data-accent', active.color || 'gold');
 
       updateClockDisplay();
+      updateStartButton();
 
       const tvActivePlayer = document.getElementById('tvActivePlayer');
       if (tvActivePlayer && tvActivePlayer.textContent !== active.name) {
@@ -1804,9 +1398,12 @@
       document.body.classList.remove('mode-setup', 'mode-tv', 'mode-command');
       document.body.classList.add('mode-' + mode);
       updateDashboard();
+      if (mode === 'tv') {
+        setTimeout(fitTvVisuals, 50);
+      }
     }
 
-    // ==================== SETUP LOGIC ====================
+    // --- SETUP LOGIC ---
     function renderSetupForm() {
       const list = document.getElementById('playerSetupList');
       list.innerHTML = '';
@@ -1834,6 +1431,7 @@
     function resetDefaults() {
       state.players = DEFAULT_PLAYERS.map(p => ({ ...p }));
       state.activeIdx = 0;
+      state.hasBegun = false;
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       renderSetupForm();
       updateDashboard();
@@ -1855,7 +1453,7 @@
     function addPlayer() {
       const used = new Set(state.players.map(p => p.color));
       const pick = availableColors.find(c => !used.has(c.name)) || availableColors[state.players.length % availableColors.length];
-      state.players.push({ name: `GM ${state.players.length + 1}`, color: pick.name, coins: 3 });
+      state.players.push({ name: `GM ${state.players.length + 1}`, color: pick.name, coins: 5 });
       saveSetupLocally();
       renderSetupForm();
       updateDashboard();
@@ -1870,12 +1468,10 @@
     }
     function saveSetup() {
       requestWakeLock();
-      unlockAudioOnGesture();
       state.players.forEach((p, i) => {
         if (!p.name || !p.name.trim()) p.name = `GM ${i + 1}`;
       });
       saveSetupLocally();
-      transportSend({ type: 'update_players', players: state.players });
       setMode('command');
     }
 
@@ -1886,7 +1482,7 @@
           state.players = saved.players.map((p, i) => ({
             name: (p.name && p.name.trim()) ? p.name : `GM ${i + 1}`,
             color: availableColors.some(c => c.name === p.color) ? p.color : 'gold',
-            coins: 3
+            coins: 5
           }));
         }
       } catch (e) {}
