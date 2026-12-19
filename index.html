@@ -69,19 +69,48 @@
     }
 
     /* VIEW CONTAINERS */
-    #setupView, #tvView, #commandView { display: none; }
+    #linkView, #setupView, #tvView, #commandView { display: none; }
 
-    /* ==================== SETUP SCREEN ==================== */
-    body.mode-setup #setupView {
-      display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      grid-template-rows: auto auto 1fr;
-      gap: 1rem;
-      height: 100vh;
-      height: 100dvh;
+    /* ==================== STEP 1: LINK / ROLE SCREEN ==================== */
+    body.mode-link #linkView {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      min-height: 100dvh;
       width: 100%;
       padding: 1.25rem;
-      overflow: hidden;
+    }
+
+    .link-shell {
+      width: 100%;
+      max-width: 28rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .brand-hero {
+      text-align: center;
+      margin-bottom: 0.25rem;
+    }
+    .brand-hero-title {
+      font-family: 'Freshman', 'Barlow Condensed', sans-serif;
+      font-size: 3rem;
+      letter-spacing: 0.04em;
+      color: var(--gold);
+      line-height: 1;
+      text-shadow: 0 0 1.8rem rgba(240, 194, 67, 0.35);
+    }
+    .brand-hero-sub {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.35rem;
     }
 
     .setup-card {
@@ -90,25 +119,6 @@
       border-radius: 1.125rem;
       padding: 1.25rem;
       box-shadow: 0 0.75rem 2.25rem rgba(0,0,0,0.45);
-    }
-    .setup-card.draft-card {
-      grid-column: 1;
-      grid-row: 1 / -1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-    }
-    #syncCard {
-      grid-column: 2;
-      grid-row: 1;
-    }
-    .split-actions {
-      grid-column: 2;
-      grid-row: 2;
-      align-self: start;
-      display: flex;
-      gap: 0.5rem;
-      margin-top: 0.25rem;
     }
 
     .setup-card h2 {
@@ -132,15 +142,117 @@
       margin-bottom: 0.875rem;
       flex: none;
     }
+
+    .pin-input-large {
+      width: 100%;
+      background: #0b101a;
+      border: 1px solid rgba(255,255,255,0.18);
+      color: var(--cream);
+      padding: 0.9rem 1rem;
+      border-radius: 0.75rem;
+      font-family: 'Freshman', 'Barlow Condensed', sans-serif;
+      font-size: 2.25rem;
+      text-align: center;
+      letter-spacing: 0.28em;
+      text-indent: 0.28em;
+      margin-bottom: 0.75rem;
+    }
+    .pin-input-large:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 1.2rem rgba(240, 194, 67, 0.25);
+    }
+
+    .btn-primary-gold {
+      width: 100%;
+      background: linear-gradient(135deg, #f8d466 0%, var(--gold) 100%);
+      border: none;
+      color: #090d16;
+      padding: 1rem;
+      border-radius: 0.85rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 1.3rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      box-shadow: 0 0.4rem 1.25rem rgba(240, 194, 67, 0.28);
+    }
+    .btn-primary-gold:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .link-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--muted);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .link-divider::before, .link-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--card-border);
+    }
+
+    .btn-tv-mode {
+      width: 100%;
+      background: #182236;
+      border: 1px solid rgba(255,255,255,0.14);
+      color: var(--cream);
+      padding: 1rem 0.9rem;
+      border-radius: 0.875rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 1.2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+    .btn-tv-mode:active { background: #22304a; }
+
+    /* ==================== STEP 2: FULL-SCREEN SETUP ==================== */
+    body.mode-setup #setupView {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      max-width: 58rem;
+      margin: 0 auto;
+      padding: 1rem;
+      gap: 0.75rem;
+      overflow: hidden;
+    }
+
+    .setup-card.draft-card {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
     .reset-btn {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--card-border);
       color: var(--muted);
-      padding: 0.375rem 0.75rem;
+      padding: 0.375rem 0.7rem;
       border-radius: 0.5rem;
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 0.875rem;
-      font-weight: 600;
+      font-size: 0.85rem;
+      font-weight: 700;
       text-transform: uppercase;
       cursor: pointer;
     }
@@ -157,17 +269,6 @@
     }
 
     @media (max-width: 768px) {
-      body.mode-setup #setupView {
-        display: flex;
-        flex-direction: column;
-        height: 100vh;
-        height: 100dvh;
-        padding: 0.875rem;
-        gap: 0.75rem;
-      }
-      #syncCard { order: 1; flex: none; }
-      .setup-card.draft-card { order: 2; flex: 1; min-height: 0; }
-      .split-actions { order: 3; flex: none; }
       #playerSetupList { grid-template-columns: 1fr; }
     }
 
@@ -226,37 +327,9 @@
       margin-top: 0.625rem;
     }
 
-    .btn-tv-mode {
-      flex: 1;
-      background: #182236;
-      border: 1px solid rgba(255,255,255,0.12);
-      color: var(--cream);
-      padding: 1.125rem 0.75rem;
-      border-radius: 0.875rem;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 700;
-      font-size: 1.125rem;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-    .btn-lock-in {
-      flex: 1.5;
-      background: linear-gradient(135deg, #f8d466 0%, var(--gold) 100%);
-      border: none;
-      color: #090d16;
-      padding: 1.125rem 0.75rem;
-      border-radius: 0.875rem;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 800;
-      font-size: 1.25rem;
-      text-transform: uppercase;
-      cursor: pointer;
-      box-shadow: 0 0.4rem 1.25rem rgba(240, 194, 67, 0.28);
-    }
-    .btn-lock-in:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-      box-shadow: none;
+    .setup-footer {
+      flex: none;
+      padding-bottom: env(safe-area-inset-bottom);
     }
 
     /* ==================== EPIC ADAPTIVE TV DASHBOARD ==================== */
@@ -282,7 +355,7 @@
       position: relative;
     }
 
-    /* FULL-SCREEN JUMBOTRON WAITING SCREEN (SHOWN BEFORE PHONE CONNECTS) */
+    /* 1. FULL-SCREEN JUMBOTRON WAITING SCREEN (BEFORE LINK) */
     #tvWaitingScreen {
       display: flex;
       flex-direction: column;
@@ -377,7 +450,118 @@
       border-radius: 999px;
     }
 
-    /* THE DRAFT BOARD (HIDDEN UNTIL PHONE CONNECTS) */
+    /* 2. OLED-SAFE BOUNCING BROADCAST COVER (LINKED, BEFORE FIRST ▶ BEGIN) */
+    #tvCoverScreen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      background: #05070d;
+      border: 0.18rem solid rgba(255, 255, 255, 0.06);
+      border-radius: 2rem;
+      box-sizing: border-box;
+      position: relative;
+      overflow: hidden;
+    }
+    body.tv-linked:not(.game-begun) #tvCoverScreen {
+      display: block !important;
+    }
+
+    .tv-cover-bouncer {
+      --bounce-accent: #f0c243;
+      --bounce-glow: rgba(240, 194, 67, 0.36);
+      position: absolute;
+      top: 0;
+      left: 0;
+      will-change: transform;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.75rem;
+      padding: 2rem 3.4rem;
+      border-radius: 2rem;
+      background: linear-gradient(165deg, rgba(22, 31, 52, 0.96) 0%, rgba(10, 15, 26, 0.98) 100%);
+      border: 0.25rem solid var(--bounce-accent);
+      box-shadow: 0 1.2rem 3.8rem rgba(0, 0, 0, 0.85), 0 0 3.2rem var(--bounce-glow);
+      user-select: none;
+      z-index: 5;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .tv-cover-bouncer.corner-hit {
+      box-shadow: 0 0 6rem #ffffff, 0 0 4.5rem var(--bounce-accent);
+    }
+
+    .tv-cover-brand-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: 'Freshman', 'Barlow Condensed', sans-serif;
+      font-size: 2.5rem;
+      letter-spacing: 0.06em;
+      color: var(--bounce-accent);
+      text-shadow: 0 0 1.4rem var(--bounce-glow);
+      transition: color 0.35s ease;
+    }
+    .tv-cover-coin-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3rem;
+    }
+    .tv-cover-headline {
+      font-family: 'Freshman', 'Barlow Condensed', sans-serif;
+      font-size: 4.9rem;
+      line-height: 0.95;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ffffff;
+      white-space: nowrap;
+      text-shadow: 0 0 2.4rem var(--bounce-glow);
+    }
+    .tv-cover-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cream);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 0.38rem 1.3rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tv-cover-dot {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: var(--bounce-accent);
+      box-shadow: 0 0 0.7rem var(--bounce-accent);
+      animation: coverPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes coverPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .tv-cover-stealth-code {
+      position: absolute;
+      top: 1.05rem;
+      left: 1.35rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #111624;
+      user-select: none;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* 3. THE LIVE DRAFT BOARD (LINKED + HAS BEGUN) */
     .tv-grid {
       display: grid !important;
       grid-template-columns: 1.18fr 1fr !important;
@@ -387,7 +571,8 @@
       align-items: stretch !important;
       box-sizing: border-box !important;
     }
-    body:not(.tv-linked) .tv-grid {
+    body:not(.tv-linked) .tv-grid,
+    body:not(.game-begun) .tv-grid {
       display: none !important;
     }
 
@@ -436,7 +621,7 @@
       letter-spacing: 0.02em;
       white-space: nowrap;
       display: inline-block;
-      font-size: 16rem;
+      font-size: clamp(6rem, 11vw, 18rem);
     }
     .timer-clock.expired { color: var(--red); text-shadow: 0 0 2.8rem rgba(239, 68, 68, 0.7); animation: pulse 1s infinite alternate; }
     @keyframes pulse { 0% { opacity: 1; } 100% { opacity: 0.5; } }
@@ -495,6 +680,12 @@
       justify-content: space-between;
       gap: 1rem;
     }
+    .standings-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 0.7rem;
+      min-width: 0;
+    }
     .tv-scoreboard-title {
       font-family: 'Barlow Condensed', sans-serif;
       color: var(--cream);
@@ -502,6 +693,17 @@
       font-size: 2.2rem;
       font-weight: 800;
       letter-spacing: 0.07em;
+    }
+    /* Stealth code right after the scoreboard title — 1 shade off panel background */
+    .tv-stealth-code {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #1c263b;
+      user-select: none;
+      pointer-events: none;
+      flex: none;
     }
     .tv-live-pill {
       font-family: 'Barlow Condensed', sans-serif;
@@ -618,7 +820,7 @@
       background: rgba(255, 255, 255, 0.16);
     }
 
-    /* ==================== PHONE REMOTE ==================== */
+    /* ==================== STEP 3: PHONE REMOTE ==================== */
     body.mode-command #commandView {
       display: flex;
       flex-direction: column;
@@ -682,7 +884,7 @@
       letter-spacing: 0.04em;
     }
 
-    /* 1-Tap Sibling Selector Pills (Snake / Reverse / Interception) */
+    /* 1-Tap Sibling Selector Pills */
     .gm-pills {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -713,13 +915,33 @@
       box-shadow: 0 0 0.75rem var(--accent-glow);
     }
 
-    /* Prev / Next Row */
+    /* Balanced Prev / Next Row */
     .remote-nav-row {
       display: grid;
-      grid-template-columns: 1fr 1.65fr;
+      grid-template-columns: 1fr 1fr;
       gap: 0.5rem;
-      flex: 0 0 3.4rem;
+      flex: 0 0 3.6rem;
     }
+    .remote-prev-btn {
+      width: 100%;
+      height: 100%;
+      background: #1a2438;
+      color: var(--cream);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 0.85rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 1.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+    .remote-prev-btn:active { transform: scale(0.98); background: #23304a; }
+
     .remote-advance-btn {
       width: 100%;
       height: 100%;
@@ -728,7 +950,7 @@
       border-radius: 0.85rem;
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 800;
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       border: none;
@@ -736,6 +958,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 0.35rem;
       box-shadow: 0 0.35rem 1.2rem var(--accent-glow);
     }
     .remote-advance-btn:active { transform: scale(0.98); }
@@ -828,7 +1051,7 @@
     button.btn-sound:active { background: #1f2b45; }
   </style>
 </head>
-<body class="mode-setup" data-accent="gold">
+<body class="mode-link" data-accent="gold">
 
   <!-- Shared HD Vector Coin Gradient Definitions -->
   <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
@@ -846,34 +1069,47 @@
     </defs>
   </svg>
 
-  <!-- ==================== SETUP VIEW ==================== -->
+  <!-- ==================== STEP 1: LINK / ROLE SCREEN ==================== -->
+  <div id="linkView">
+    <div class="link-shell">
+      <div class="brand-hero">
+        <div class="brand-hero-title">Gift Draft</div>
+        <div class="brand-hero-sub">Commissioner Console</div>
+      </div>
+
+      <div class="setup-card">
+        <div class="setup-card-header">
+          <h2>Connect Phone Remote</h2>
+        </div>
+        <input type="text" id="remoteCodeInput" class="pin-input-large" inputmode="numeric" maxlength="4" placeholder="0000" />
+        <button id="btnLink" class="btn-primary-gold" onclick="connectToTV()">Link to TV ➔</button>
+        <div id="syncHint" style="margin-top:0.75rem; font-size:0.875rem; color:var(--muted); text-align:center;">
+          Open <strong>TV Dashboard</strong> on your TV, then enter its 4-digit code above.
+        </div>
+      </div>
+
+      <div class="link-divider">Or On The Big Screen</div>
+
+      <button class="btn-tv-mode" onclick="openTVMode()">📺 Launch TV Dashboard</button>
+    </div>
+  </div>
+
+  <!-- ==================== STEP 2: FULL-SCREEN SETUP VIEW ==================== -->
   <div id="setupView">
     <div class="setup-card draft-card">
       <div class="setup-card-header">
-        <h2><span class="setup-brand-tag">Gift Draft</span> Setup</h2>
-        <button class="reset-btn" onclick="resetDefaults()">Reset Defaults</button>
+        <h2><span class="setup-brand-tag">Gift Draft</span> Roster Setup</h2>
+        <div class="header-actions">
+          <button class="reset-btn" onclick="setMode('link')">← Re-Link</button>
+          <button class="reset-btn" onclick="resetDefaults()">Reset</button>
+        </div>
       </div>
       <div id="playerSetupList"></div>
       <button class="add-player-btn" onclick="addPlayer()">+ Add Player</button>
     </div>
 
-    <!-- Sync TV -->
-    <div class="setup-card" id="syncCard">
-      <div class="setup-card-header">
-        <h2>Sync TV Screen</h2>
-        <span id="syncStatus" style="font-family:'Barlow Condensed'; font-size:0.875rem; font-weight:700; color:var(--green); text-transform:uppercase; opacity:0;">✓ Connected</span>
-      </div>
-      <div style="display:flex; align-items:center; gap:0.625rem;">
-        <input type="text" id="remoteCodeInput" inputmode="numeric" maxlength="4" placeholder="Code" style="background:#0b101a; border:1px solid rgba(255,255,255,0.16); color:var(--cream); padding:0.75rem; border-radius:0.625rem; font-size:1.25rem; width:6.875rem; text-align:center; font-weight:700; letter-spacing:0.12em; flex:1;" />
-        <button id="btnLink" onclick="connectToTV()" style="background:var(--card-hover); color:var(--cream); border:1px solid var(--card-border); padding:0.8125rem 1.25rem; font-weight:800; border-radius:0.625rem; cursor:pointer; font-family:'Barlow Condensed'; font-size:1.125rem; flex:1; text-transform:uppercase;">Link</button>
-      </div>
-      <div id="syncHint" style="margin-top:0.625rem; font-size:0.8125rem; color:var(--muted);">Open <strong>TV Dashboard</strong> on the TV, enter its 4-digit code here, and tap Link.</div>
-    </div>
-
-    <!-- Split Buttons -->
-    <div class="split-actions">
-      <button class="btn-tv-mode" onclick="openTVMode()">📺 TV Dashboard</button>
-      <button id="btnLockIn" class="btn-lock-in" onclick="saveSetup()" disabled>Lock In &amp; Start ➔</button>
+    <div class="setup-footer">
+      <button id="btnLockIn" class="btn-primary-gold" onclick="saveSetup()">Lock In &amp; Open Remote ➔</button>
     </div>
   </div>
 
@@ -881,7 +1117,7 @@
   <div id="tvView">
     <button class="tv-fullscreen-toggle" onclick="toggleFullscreen()">⛶ Fullscreen</button>
 
-    <!-- 1. FULLSCREEN JUMBOTRON WAITING SCREEN -->
+    <!-- 1. FULLSCREEN JUMBOTRON WAITING SCREEN (BEFORE LINK) -->
     <div id="tvWaitingScreen">
       <div class="tv-waiting-title">Gift Draft &bull; Jumbotron</div>
       <div class="tv-waiting-subtitle">Connect Commissioner Remote</div>
@@ -895,7 +1131,23 @@
       <div id="tvPinStatus" class="tv-pin-status">Connecting...</div>
     </div>
 
-    <!-- 2. LIVE DRAFT BOARD (APPEARS AUTOMATICALLY ONCE LINKED) -->
+    <!-- 2. OLED-SAFE BOUNCING COVER SCREEN (LINKED, DROPS ON FIRST ▶ BEGIN) -->
+    <div id="tvCoverScreen">
+      <div id="tvCoverCode" class="tv-cover-stealth-code">----</div>
+      <div id="tvCoverBouncer" class="tv-cover-bouncer">
+        <div class="tv-cover-brand-row">
+          <span id="tvCoverCoinSlot" class="tv-cover-coin-slot"></span>
+          <span>Gift Draft</span>
+        </div>
+        <div class="tv-cover-headline">Starting Soon</div>
+        <div class="tv-cover-pill">
+          <span class="tv-cover-dot"></span>
+          <span id="tvCoverTagline">Waiting for Commissioner</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. LIVE DRAFT BOARD (APPEARS AUTOMATICALLY ON FIRST ▶ BEGIN) -->
     <div class="tv-grid">
       <div class="left">
         <div class="timer-card">
@@ -908,7 +1160,10 @@
       </div>
       <div class="standings-panel">
         <div class="standings-header">
-          <h2 class="tv-scoreboard-title">Gift Draft &bull; Scoreboard</h2>
+          <div class="standings-title-wrap">
+            <h2 class="tv-scoreboard-title">Gift Draft &bull; Scoreboard</h2>
+            <span id="tvDashboardCode" class="tv-stealth-code">----</span>
+          </div>
           <span class="tv-live-pill">● Live</span>
         </div>
         <div id="tvStandings"></div>
@@ -916,7 +1171,7 @@
     </div>
   </div>
 
-  <!-- ==================== PHONE REMOTE (FULL CONTROLS) ==================== -->
+  <!-- ==================== STEP 3: PHONE REMOTE (FULL CONTROLS) ==================== -->
   <div id="commandView">
     <div class="remote-top-bar">
       <div class="remote-active-info">
@@ -932,10 +1187,10 @@
     <!-- Direct 1-Tap Sibling Selector -->
     <div id="cmdGmPills" class="gm-pills"></div>
 
-    <!-- Prev / Next Navigation (supports Snake Draft & Oh no! Reverse!) -->
+    <!-- Balanced Prev / Next Navigation -->
     <div class="remote-nav-row">
-      <button class="btn-ctrl" style="font-size:1.2rem;" onclick="sendCmd('prev_player')">◀ Prev</button>
-      <button class="remote-advance-btn" onclick="sendCmd('next_player')">Next Sibling ➔</button>
+      <button class="remote-prev-btn" onclick="sendCmd('prev_player')">◀ Prev</button>
+      <button class="remote-advance-btn" onclick="sendCmd('next_player')">Next ▶</button>
     </div>
 
     <div class="remote-card">
@@ -976,7 +1231,7 @@
 
   <script>
     const COIN_IMAGE = 'coin.png';
-    const DEFAULT_TURN_TIME = 30; // Change to 45 if you prefer a 45s/20s/60s clock
+    const DEFAULT_TURN_TIME = 30;
 
     const availableColors = [
       { name: 'gold', hex: '#f0c243' },
@@ -1005,6 +1260,7 @@
     };
 
     let isHost = false;
+    let tvHasDraftActivity = false;
     let hostTimerId = null;
     let localTickerId = null;
     let wsClient = null;
@@ -1044,6 +1300,146 @@
       { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },
       { name: 'Mosquitto', url: 'wss://test.mosquitto.org:8081/mqtt' }
     ];
+
+    // --- OLED-SAFE COVER BOUNCE ANIMATION ---
+    const COVER_TAGLINES = [
+      'Waiting for Commissioner',
+      'Round 1 On Deck',
+      'Get Ready to Draft',
+      'Board Locked & Loaded'
+    ];
+    let coverRafId = null;
+    let coverBounceState = {
+      x: 60,
+      y: 60,
+      vx: 110,
+      vy: 82,
+      lastTs: 0,
+      colorIdx: 0,
+      bounceCount: 0,
+      initialized: false
+    };
+
+    function applyBounceAccent(bouncer, idx) {
+      const c = availableColors[idx % availableColors.length];
+      bouncer.style.setProperty('--bounce-accent', c.hex);
+      bouncer.style.setProperty('--bounce-glow', c.hex + '59');
+    }
+
+    function startCoverBounce() {
+      if (coverRafId !== null) return;
+      const screen = document.getElementById('tvCoverScreen');
+      const bouncer = document.getElementById('tvCoverBouncer');
+      const taglineEl = document.getElementById('tvCoverTagline');
+      if (!screen || !bouncer) return;
+
+      coverBounceState.lastTs = performance.now();
+
+      function tick(now) {
+        if (!shouldRunCoverBounce()) {
+          coverRafId = null;
+          return;
+        }
+
+        const cw = screen.clientWidth;
+        const ch = screen.clientHeight;
+        const bw = bouncer.offsetWidth;
+        const bh = bouncer.offsetHeight;
+
+        if (cw > 0 && ch > 0 && bw > 0 && bh > 0) {
+          const pad = Math.max(16, Math.round(Math.min(cw, ch) * 0.025));
+          const minX = pad;
+          const minY = pad;
+          const maxX = Math.max(minX, cw - bw - pad);
+          const maxY = Math.max(minY, ch - bh - pad);
+
+          if (!coverBounceState.initialized) {
+            coverBounceState.initialized = true;
+            coverBounceState.x = minX + (maxX - minX) * 0.25;
+            coverBounceState.y = minY + (maxY - minY) * 0.30;
+            const baseSpeed = Math.max(75, Math.min(cw, ch) * 0.115);
+            coverBounceState.vx = baseSpeed * 0.92;
+            coverBounceState.vy = baseSpeed * 0.68;
+            applyBounceAccent(bouncer, coverBounceState.colorIdx);
+          }
+
+          const dt = Math.min(0.05, Math.max(0.001, (now - coverBounceState.lastTs) / 1000));
+          coverBounceState.lastTs = now;
+
+          let x = coverBounceState.x + coverBounceState.vx * dt;
+          let y = coverBounceState.y + coverBounceState.vy * dt;
+          let hitX = false;
+          let hitY = false;
+
+          if (x <= minX) {
+            x = minX;
+            coverBounceState.vx = Math.abs(coverBounceState.vx);
+            hitX = true;
+          } else if (x >= maxX) {
+            x = maxX;
+            coverBounceState.vx = -Math.abs(coverBounceState.vx);
+            hitX = true;
+          }
+
+          if (y <= minY) {
+            y = minY;
+            coverBounceState.vy = Math.abs(coverBounceState.vy);
+            hitY = true;
+          } else if (y >= maxY) {
+            y = maxY;
+            coverBounceState.vy = -Math.abs(coverBounceState.vy);
+            hitY = true;
+          }
+
+          if (hitX || hitY) {
+            coverBounceState.colorIdx = (coverBounceState.colorIdx + 1) % availableColors.length;
+            applyBounceAccent(bouncer, coverBounceState.colorIdx);
+            coverBounceState.bounceCount++;
+
+            if (taglineEl && coverBounceState.bounceCount % 2 === 0) {
+              const tagIdx = Math.floor(coverBounceState.bounceCount / 2) % COVER_TAGLINES.length;
+              taglineEl.textContent = COVER_TAGLINES[tagIdx];
+            }
+
+            if (hitX && hitY) {
+              bouncer.classList.add('corner-hit');
+              setTimeout(() => bouncer.classList.remove('corner-hit'), 850);
+            }
+          }
+
+          coverBounceState.x = x;
+          coverBounceState.y = y;
+          bouncer.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        } else {
+          coverBounceState.lastTs = now;
+        }
+
+        coverRafId = requestAnimationFrame(tick);
+      }
+
+      coverRafId = requestAnimationFrame(tick);
+    }
+
+    function stopCoverBounce() {
+      if (coverRafId !== null) {
+        cancelAnimationFrame(coverRafId);
+        coverRafId = null;
+      }
+    }
+
+    function shouldRunCoverBounce() {
+      return document.body.classList.contains('mode-tv') &&
+             document.body.classList.contains('tv-linked') &&
+             !document.body.classList.contains('game-begun');
+    }
+
+    function syncCoverAnimation() {
+      if (shouldRunCoverBounce()) {
+        startCoverBounce();
+      } else {
+        stopCoverBounce();
+      }
+    }
 
     // Fallback CDN loader in case cdnjs was blocked on TV
     function ensureMqttLoaded(callback) {
@@ -1143,6 +1539,12 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('tvCode').textContent = roomCode;
+      document.getElementById('tvCoverCode').textContent = roomCode;
+      document.getElementById('tvDashboardCode').textContent = roomCode;
+
+      const coverCoinSlot = document.getElementById('tvCoverCoinSlot');
+      if (coverCoinSlot) coverCoinSlot.appendChild(createCoinElement());
+
       initRemoteCoinBadge();
       loadSavedSetup();
       renderSetupForm();
@@ -1189,19 +1591,26 @@
     }
 
     function wsPublish(payload) {
-      if (wsClient && wsClient.connected && activeTopic) {
+      if (wsClient && activeTopic) {
         payload.sender = clientId;
-        wsClient.publish(activeTopic, JSON.stringify(payload));
+        try {
+          wsClient.publish(activeTopic, JSON.stringify(payload));
+        } catch (e) {}
       }
     }
 
     // --- TV HOST (WITH TIMEOUT FAILOVER + KEEPALIVE FOR ANDROID TV) ---
     function openTVMode() {
       isHost = true;
+      tvHasDraftActivity = false;
+      state.hasBegun = false;
+      coverBounceState.initialized = false;
       requestWakeLock();
-      document.body.classList.remove('tv-linked');
+      document.body.classList.remove('tv-linked', 'game-begun');
       activeTopic = 'holiday-draft/' + roomCode;
       document.getElementById('tvCode').textContent = roomCode;
+      document.getElementById('tvCoverCode').textContent = roomCode;
+      document.getElementById('tvDashboardCode').textContent = roomCode;
       setTvPinStatus('Connecting...');
       setMode('tv');
 
@@ -1270,15 +1679,24 @@
           if (!data || data.sender === clientId) return;
 
           if (data.type === 'phone_connect') {
-            if (data.players && data.players.length && !state.hasBegun) {
+            // Only seed setup players on first link; keep live TV state if reconnecting mid-draft
+            if (data.players && data.players.length && !tvHasDraftActivity) {
               state.players = data.players;
             }
             document.body.classList.add('tv-linked');
-            wsPublish({ type: 'tv_pong' });
+            wsPublish({ type: 'tv_pong', state: state });
             broadcastState();
             updateDashboard();
-            setTimeout(fitTimerText, 30);
-            setTimeout(fitTimerText, 180);
+            syncCoverAnimation();
+          } else if (data.type === 'update_players') {
+            if (data.players && data.players.length && !tvHasDraftActivity) {
+              state.players = data.players;
+              if (state.activeIdx >= state.players.length) state.activeIdx = 0;
+              broadcastState();
+              updateDashboard();
+            }
+          } else if (data.type === 'request_sync') {
+            broadcastState();
           } else if (data.type === 'cmd') {
             handleHostCommand(data.action, data.payload);
           }
@@ -1289,6 +1707,10 @@
     }
 
     function handleHostCommand(action, payload) {
+      if (action !== 'play_sound') {
+        tvHasDraftActivity = true;
+      }
+
       if (action === 'start') {
         if (state.running || state.time <= 0) return;
 
@@ -1333,22 +1755,29 @@
         clearInterval(hostTimerId);
 
       } else if (action === 'next_player') {
-        state.activeIdx = (state.activeIdx + 1) % state.players.length;
+        if (state.players.length > 0) {
+          const cur = Number(state.activeIdx) || 0;
+          state.activeIdx = (cur + 1) % state.players.length;
+        }
         state.time = DEFAULT_TURN_TIME;
         state.running = false;
         state.endTime = null;
         clearInterval(hostTimerId);
 
       } else if (action === 'prev_player') {
-        state.activeIdx = (state.activeIdx - 1 + state.players.length) % state.players.length;
+        if (state.players.length > 0) {
+          const cur = Number(state.activeIdx) || 0;
+          state.activeIdx = (cur - 1 + state.players.length) % state.players.length;
+        }
         state.time = DEFAULT_TURN_TIME;
         state.running = false;
         state.endTime = null;
         clearInterval(hostTimerId);
 
       } else if (action === 'set_player') {
-        if (typeof payload === 'number' && payload >= 0 && payload < state.players.length) {
-          state.activeIdx = payload;
+        const idx = Number(payload);
+        if (!Number.isNaN(idx) && idx >= 0 && idx < state.players.length) {
+          state.activeIdx = idx;
           state.time = DEFAULT_TURN_TIME;
           state.running = false;
           state.endTime = null;
@@ -1412,7 +1841,7 @@
 
       ensureMqttLoaded((ok) => {
         if (!ok) {
-          btnLink.textContent = 'Link';
+          btnLink.textContent = 'Link to TV ➔';
           btnLink.disabled = false;
           hint.textContent = 'Sync library failed to load — check internet.';
           return;
@@ -1422,7 +1851,7 @@
         linkTimeoutId = setTimeout(() => {
           if (!tvLinked) {
             cleanupRaceClients(null);
-            btnLink.textContent = 'Link';
+            btnLink.textContent = 'Link to TV ➔';
             btnLink.disabled = false;
             hint.textContent = `Could not reach TV ${code}. Check the TV screen status & Wi-Fi.`;
           }
@@ -1441,8 +1870,14 @@
           raceClients.push(entry);
 
           c.on('connect', () => {
-            if (tvLinked) return;
+            // Always subscribe on connect AND reconnect so phone never goes deaf after sleep/blip
             c.subscribe(activeTopic, () => {
+              if (tvLinked) {
+                if (c === wsClient) {
+                  wsPublish({ type: 'request_sync' });
+                }
+                return;
+              }
               const sendPing = () => {
                 if (!tvLinked && c.connected) {
                   c.publish(activeTopic, JSON.stringify({
@@ -1466,7 +1901,7 @@
               if (data.type === 'tv_pong' && !tvLinked) {
                 wsClient = c;
                 cleanupRaceClients(c);
-                onPhoneLinked(broker.name);
+                onPhoneLinked(broker.name, data.state);
               } else if (c === wsClient) {
                 if (data.type === 'sync_state') {
                   state = data.state;
@@ -1481,18 +1916,28 @@
       });
     }
 
-    function onPhoneLinked(brokerName) {
+    function onPhoneLinked(brokerName, tvState) {
       if (tvLinked) return;
       tvLinked = true;
       clearTimeout(linkTimeoutId);
 
       const btnLink = document.getElementById('btnLink');
-      btnLink.textContent = 'Linked';
-      btnLink.style.background = '#065f46';
+      btnLink.textContent = 'Link to TV ➔';
       btnLink.disabled = false;
-      document.getElementById('btnLockIn').disabled = false;
-      document.getElementById('syncStatus').style.opacity = '1';
-      document.getElementById('syncHint').textContent = `Connected via ${brokerName}. Tap Lock In & Start.`;
+      document.getElementById('syncHint').textContent = `Connected via ${brokerName}.`;
+
+      if (tvState && tvState.hasBegun) {
+        // Mid-draft reconnect: sync TV state and jump straight back to Step 3 (Remote)
+        state = tvState;
+        setMode('command');
+      } else {
+        // Fresh game: move to Step 2 (Setup)
+        if (tvState && Array.isArray(tvState.players) && tvState.players.length) {
+          state = tvState;
+          renderSetupForm();
+        }
+        setMode('setup');
+      }
     }
 
     function onStartTap() {
@@ -1556,6 +2001,18 @@
     function updateDashboard() {
       const active = state.players[state.activeIdx] || state.players[0];
       document.body.setAttribute('data-accent', active.color || 'gold');
+
+      const wasBegun = document.body.classList.contains('game-begun');
+      const hasBegunNow = !!state.hasBegun;
+      document.body.classList.toggle('game-begun', hasBegunNow);
+      syncCoverAnimation();
+
+      if (!wasBegun && hasBegunNow && document.body.classList.contains('mode-tv')) {
+        requestAnimationFrame(() => {
+          fitTimerText();
+          setTimeout(fitTimerText, 120);
+        });
+      }
 
       updateClockDisplay();
       updateStartButton();
@@ -1646,7 +2103,7 @@
 
     function setMode(mode) {
       document.documentElement.classList.toggle('is-tv', mode === 'tv');
-      document.body.classList.remove('mode-setup', 'mode-tv', 'mode-command');
+      document.body.classList.remove('mode-link', 'mode-setup', 'mode-tv', 'mode-command');
       document.body.classList.add('mode-' + mode);
       updateDashboard();
       if (mode === 'tv') {
@@ -1723,6 +2180,7 @@
         if (!p.name || !p.name.trim()) p.name = `GM ${i + 1}`;
       });
       saveSetupLocally();
+      wsPublish({ type: 'update_players', players: state.players });
       setMode('command');
     }
 
